@@ -79,19 +79,42 @@
       event.preventDefault();
       if (state.speed > 0.05) { showBrakeNotice("PARE A COMPOSIÇÃO PARA DESENGATAR"); return; }
       if (hit.kind === "attached") {
-        const cutAt=state.attachedWagons.indexOf(hit.number);
-        if(cutAt<0)return;
-        const trainS=START_S+state.trackOffset, cutId=state.nextCutId++;
-        const cut=state.attachedWagons.slice(cutAt);
-        cut.forEach((number,offset)=>{
-          const gap=54+(cutAt+offset)*TRAIN_SPACING;
-          const wagonS=state.direction<0?trackSAhead(trainS,gap):trackSBehind(trainS,gap);
-          state.detachedWagons.push({number,s:wagonS,cutId,route:state.activeYardRoute});
+        // O índice representa a ordem física a partir da locomotiva:
+        // preserva tudo que vem antes do vagão tocado e separa esse vagão
+        // junto com todos os que estão atrás dele.
+        const cutAt = state.attachedWagons.indexOf(hit.number);
+        if (cutAt < 0) return;
+
+        const trainS = START_S + state.trackOffset;
+        const cutId = state.nextCutId++;
+        const originalComposition = [...state.attachedWagons];
+        const wagonsToDetach = originalComposition.slice(cutAt);
+        const wagonsRemaining = originalComposition.slice(0, cutAt);
+
+        // Usa a posição original de cada vagão na composição para que o
+        // grupo separado permaneça exatamente onde estava antes do corte.
+        wagonsToDetach.forEach((number, offset) => {
+          const originalIndex = cutAt + offset;
+          const gap = 54 + originalIndex * TRAIN_SPACING;
+          const wagonS = state.direction < 0
+            ? trackSAhead(trainS, gap)
+            : trackSBehind(trainS, gap);
+          state.detachedWagons.push({
+            number,
+            s: wagonS,
+            cutId,
+            route: state.activeYardRoute
+          });
         });
-        state.attachedWagons=state.attachedWagons.slice(0,cutAt);
-        state.throttlePoint=0;
+
+        state.attachedWagons = wagonsRemaining;
+        state.throttlePoint = 0;
         refreshControls();
-        showBrakeNotice(cut.length===1 ? "VAGÃO DESENGATADO" : cut.length+" VAGÕES DESENGATADOS");
+        showBrakeNotice(
+          wagonsToDetach.length === 1
+            ? "VAGÃO DESENGATADO"
+            : wagonsToDetach.length + " VAGÕES DESENGATADOS"
+        );
         return;
       }
       const wagon=state.detachedWagons.find(w=>w.number===hit.number&&w.cutId===hit.cutId);
