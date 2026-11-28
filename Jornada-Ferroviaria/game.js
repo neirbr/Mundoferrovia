@@ -3426,13 +3426,7 @@
   }
 
   function render() {
-    // Interpola entre os dois últimos passos físicos para que o trem e os
-    // trilhos avancem continuamente mesmo em telas com taxa variável.
-    const currentTrackOffset = state.trackOffset;
-    const alpha = Math.min(1, Math.max(0, simulationAccumulator / FIXED_STEP));
-    state.trackOffset = previousTrackOffset + (currentTrackOffset - previousTrackOffset) * alpha;
-
-    // A câmera acompanha a posição interpolada sem atraso acumulado.
+    // Renderiza a posição atual sem interpolação baseada em constante inexistente.
     const cameraY = trainTrackPoint(START_S + state.trackOffset).y;
     state.cameraY = cameraY;
     drawGround(cameraY);
@@ -3457,9 +3451,6 @@
     drawTownOverpass(cameraY, 5920, 0);
     drawTownOverpass(cameraY, 6300, 1);
     drawTownOverpass(cameraY, 6680, 0);
-
-    // A posição física real permanece intacta para o próximo passo da simulação.
-    state.trackOffset = currentTrackOffset;
   }
 
   function stationTrainPosition() {
