@@ -86,10 +86,23 @@
       if(!wagon)return;
       const trainS=START_S+state.trackOffset;
       const closeEnough=Math.abs(trainS-wagon.s)<=95;
+
+      // Um vagão estacionado também pode ser desengatado do grupo em que está.
+      // Quando a locomotiva ainda está longe, o toque separa o vagão escolhido
+      // e todos os que vêm atrás, preservando exatamente suas posições na via.
+      if(!closeEnough){
+        const newCutId=state.nextCutId++;
+        const parkedCut=state.detachedWagons.filter(w=>w.cutId===wagon.cutId&&w.number>=wagon.number);
+        if(!parkedCut.length)return;
+        parkedCut.forEach(w=>{w.cutId=newCutId;});
+        showBrakeNotice(parkedCut.length===1 ? "VAGÃO DESENGATADO" : parkedCut.length+" VAGÕES DESENGATADOS");
+        return;
+      }
+
       const correctlyApproached=state.direction===0||(state.direction>0&&trainS>wagon.s)||(state.direction<0&&trainS<wagon.s);
       const nextNumber=state.attachedWagons.length?state.attachedWagons[state.attachedWagons.length-1]+1:1;
-      if(!closeEnough||!correctlyApproached||wagon.number!==nextNumber){
-        brakeStatus.textContent=!closeEnough?"Aproxime a locomotiva do vagão para realizar o engate":!correctlyApproached?"Posicione a locomotiva no lado correto do vagão":"Recolha primeiro o vagão "+nextNumber;
+      if(!correctlyApproached||wagon.number!==nextNumber){
+        brakeStatus.textContent=!correctlyApproached?"Posicione a locomotiva no lado correto do vagão":"Recolha primeiro o vagão "+nextNumber;
         return;
       }
       const cut=state.detachedWagons.filter(w=>w.cutId===wagon.cutId&&w.number>=wagon.number).sort((a,b)=>a.number-b.number);
