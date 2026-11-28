@@ -3,53 +3,28 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Mundo Ferroviário — Visualização dos Cenários</title>
+  <title>Mundo Ferroviário — Cenários e Layout dos Controles</title>
   <style>
     :root { color-scheme: dark; }
     * { box-sizing: border-box; }
-    body {
-      margin: 0;
-      padding: 20px;
-      background: #102b3f;
-      color: #f3f6f8;
-      font-family: Arial, sans-serif;
-    }
-    header { max-width: 1100px; margin: 0 auto 24px; }
-    h1 { color: #f0b323; margin-bottom: 8px; }
+    body { margin: 0; padding: 20px; background: #102b3f; color: #f3f6f8; font-family: Arial, sans-serif; }
+    header, .nota { max-width: 1100px; margin: 0 auto 24px; }
+    h1, h2 { color: #f0b323; }
+    h1 { margin-bottom: 8px; }
     p { line-height: 1.5; }
-    main {
-      max-width: 1100px;
-      margin: auto;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
-      gap: 20px;
-    }
-    figure {
-      margin: 0;
-      padding: 12px;
-      background: #174a67;
-      border: 1px solid rgba(240,179,35,.45);
-      border-radius: 12px;
-    }
-    figcaption {
-      color: #f0b323;
-      font-weight: bold;
-      margin: 4px 4px 12px;
-    }
-    img {
-      display: block;
-      width: 100%;
-      height: auto;
-      background: #fff;
-      border-radius: 6px;
-    }
-    .nota { max-width: 1100px; margin: 22px auto 0; color: #d8e2e8; font-size: .92rem; }
+    main { max-width: 1100px; margin: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 20px; }
+    figure { margin: 0; padding: 12px; background: #174a67; border: 1px solid rgba(240,179,35,.45); border-radius: 12px; }
+    figcaption { color: #f0b323; font-weight: bold; margin: 4px 4px 12px; }
+    img { display: block; width: 100%; height: auto; background: #fff; border-radius: 6px; }
+    .controles { max-width: 1100px; margin: 34px auto 0; }
+    .controles figure { max-width: 900px; }
+    .nota { margin-top: 22px; color: #d8e2e8; font-size: .92rem; }
   </style>
 </head>
 <body>
   <header>
-    <h1>Visualização dos quatro cenários</h1>
-    <p>Mapas originais do simulador ferroviário top-down. Esta página apenas exibe as imagens; não altera os arquivos originais.</p>
+    <h1>Visualização dos cenários e controles</h1>
+    <p>Mapas originais do simulador ferroviário top-down e referência visual do layout dos controles. Esta página apenas exibe as imagens; não altera os arquivos originais.</p>
   </header>
   <main>
     <figure>
@@ -69,6 +44,13 @@
       <a href="./cenario-4.png" target="_blank" rel="noopener"><img src="./cenario-4.png" alt="Mapa do cenário 4"></a>
     </figure>
   </main>
-  <p class="nota">Toque em qualquer mapa para abri-lo individualmente em tamanho original.</p>
+  <section class="controles">
+    <h2>Layout de referência dos controles</h2>
+    <figure>
+      <figcaption>Controles — imagem enviada pelo usuário</figcaption>
+      <a href="./layout-controles.png" target="_blank" rel="noopener"><img src="./layout-controles.png" alt="Referência visual do layout dos controles"></a>
+    </figure>
+  </section>
+  <p class="nota">Toque em qualquer imagem para abri-la individualmente em tamanho original.</p>
 </body>
 </html>
