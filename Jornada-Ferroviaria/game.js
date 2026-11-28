@@ -44,6 +44,7 @@
       brakeNoticeTimer = null;
     }, 3500);
   }
+  let previousTrackOffset = state.trackOffset;
 
   canvas.addEventListener("pointerdown", event => {
     const rect = canvas.getBoundingClientRect();
@@ -3425,7 +3426,13 @@
   }
 
   function render() {
-    // Usa a posição física atual; não depende do acumulador de passos fixos removido.
+    // Interpola entre os dois últimos passos físicos para que o trem e os
+    // trilhos avancem continuamente mesmo em telas com taxa variável.
+    const currentTrackOffset = state.trackOffset;
+    const alpha = Math.min(1, Math.max(0, simulationAccumulator / FIXED_STEP));
+    state.trackOffset = previousTrackOffset + (currentTrackOffset - previousTrackOffset) * alpha;
+
+    // A câmera acompanha a posição interpolada sem atraso acumulado.
     const cameraY = trainTrackPoint(START_S + state.trackOffset).y;
     state.cameraY = cameraY;
     drawGround(cameraY);
@@ -3451,6 +3458,8 @@
     drawTownOverpass(cameraY, 6300, 1);
     drawTownOverpass(cameraY, 6680, 0);
 
+    // A posição física real permanece intacta para o próximo passo da simulação.
+    state.trackOffset = currentTrackOffset;
   }
 
   function stationTrainPosition() {
@@ -3578,16 +3587,17 @@
     if(state.distance<845)regionName.textContent="Estação de partida";else if(state.distance<1820)regionName.textContent="Campo verde";else if(state.distance<2665)regionName.textContent="Fazendas e plantações";else if(state.distance<2948)regionName.textContent="Floresta";else if(state.distance<3260)regionName.textContent="Rios, lagos e pontes";else if(state.distance<5200)regionName.textContent="Campos floridos";else if(state.distance<7380)regionName.textContent="Cidade do interior";else if(state.distance<7800)regionName.textContent="Bosque de cerejeiras";else if(state.distance<8900)regionName.textContent="Estação final";else regionName.textContent="Pátio de manobras";
   }
 
-  // Relógio independente para a simulação e para a animação dos passageiros.
-  let lastFrameTime = null;
+  // Atualização direta por quadro com delta limitado: evita que o acumulador
+  // de passos fixos deixe a simulação sem avançar em alguns navegadores móveis.
+  let simulationAccumulator = 0;
 
   function frame(time) {
-    const elapsed = lastFrameTime === null
-      ? 0
-      : Math.max(0, Math.min(.05, (time - lastFrameTime) / 1000));
-    lastFrameTime = time;
+    const elapsed = Math.max(0, Math.min(.05, (time - (state.lastTime || time)) / 1000));
     state.lastTime = time;
     if (elapsed > 0) update(elapsed);
+    // Mantém a câmera e a composição sincronizadas com a posição física atual.
+    previousTrackOffset = state.trackOffset;
+    simulationAccumulator = 0;
     render();
     requestAnimationFrame(frame);
   }
