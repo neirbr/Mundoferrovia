@@ -1,6 +1,20 @@
 (() => {
   "use strict";
 
+  // Diagnóstico visível para falhas de execução que a validação de sintaxe não detecta.
+  function reportRuntimeError(error) {
+    const message = error && error.message ? error.message : String(error);
+    const status = document.getElementById("brakeStatus");
+    if (status) {
+      status.textContent = "ERRO DO SIMULADOR: " + message;
+      status.style.color = "#b42318";
+      status.style.fontWeight = "700";
+    }
+    console.error("Falha no simulador:", error);
+  }
+  window.addEventListener("error", event => reportRuntimeError(event.error || event.message));
+  window.addEventListener("unhandledrejection", event => reportRuntimeError(event.reason));
+
   const canvas = document.getElementById("gameCanvas");
   const ctx = canvas.getContext("2d");
   const speedValue = document.getElementById("speedValue");
@@ -3589,7 +3603,11 @@
     // Mantém a câmera e a composição sincronizadas com a posição física atual.
     previousTrackOffset = state.trackOffset;
     simulationAccumulator = 0;
-    render();
+    try {
+      render();
+    } catch (error) {
+      reportRuntimeError(error);
+    }
     requestAnimationFrame(frame);
   }
 
@@ -3748,6 +3766,10 @@
     }
   }
 
-  render();
+  try {
+    render();
+  } catch (error) {
+    reportRuntimeError(error);
+  }
   requestAnimationFrame(frame);
 })();
