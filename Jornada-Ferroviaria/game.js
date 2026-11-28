@@ -3587,24 +3587,17 @@
     if(state.distance<845)regionName.textContent="Estação de partida";else if(state.distance<1820)regionName.textContent="Campo verde";else if(state.distance<2665)regionName.textContent="Fazendas e plantações";else if(state.distance<2948)regionName.textContent="Floresta";else if(state.distance<3260)regionName.textContent="Rios, lagos e pontes";else if(state.distance<5200)regionName.textContent="Campos floridos";else if(state.distance<7380)regionName.textContent="Cidade do interior";else if(state.distance<7800)regionName.textContent="Bosque de cerejeiras";else if(state.distance<8900)regionName.textContent="Estação final";else regionName.textContent="Pátio de manobras";
   }
 
-  // Simulação em passos fixos: mantém aceleração, frenagem e deslocamento
-  // consistentes mesmo quando o celular oscila a taxa de quadros.
-  const FIXED_STEP = 1 / 120;
+  // Atualização direta por quadro com delta limitado: evita que o acumulador
+  // de passos fixos deixe a simulação sem avançar em alguns navegadores móveis.
   let simulationAccumulator = 0;
 
   function frame(time) {
-    // Absorve pequenas pausas do navegador sem descartar tempo de simulação.
-    // O limite evita uma recuperação excessiva após alternar de aplicativo.
-    const elapsed = Math.max(0, Math.min(.25, (time - (state.lastTime || time)) / 1000));
+    const elapsed = Math.max(0, Math.min(.05, (time - (state.lastTime || time)) / 1000));
     state.lastTime = time;
-    simulationAccumulator = Math.min(.25, simulationAccumulator + elapsed);
-    let steps = 0;
-    while (simulationAccumulator >= FIXED_STEP && steps < 24) {
-      previousTrackOffset = state.trackOffset;
-      update(FIXED_STEP);
-      simulationAccumulator -= FIXED_STEP;
-      steps++;
-    }
+    if (elapsed > 0) update(elapsed);
+    // Mantém a câmera e a composição sincronizadas com a posição física atual.
+    previousTrackOffset = state.trackOffset;
+    simulationAccumulator = 0;
     render();
     requestAnimationFrame(frame);
   }
