@@ -29,10 +29,8 @@
   const TRACK_SHIFT_X = 70;
   const TRACK_LENGTH = 11500; // Inclui o trecho independente do pátio após a estação final.
   const START_S = 520; // Referência original do percurso e cálculo das distâncias.
-  // MODO TEMPORÁRIO DE TESTE DO PÁTIO: altere para false para voltar à estação inicial.
-  const TEMP_START_AT_YARD = true;
-  const INITIAL_TRACK_S = TEMP_START_AT_YARD ? 8540 : START_S;
-  const INITIAL_PROGRESS = INITIAL_TRACK_S - START_S;
+  // Início normal do percurso: posição inicial do mapa.
+  const INITIAL_PROGRESS = 0;
   // Zona de parada no fim da plataforma: posição pensada para manter
   // a locomotiva e os oito vagões dentro da área de embarque.
   const STATION_DETECTION_START = 8500;
