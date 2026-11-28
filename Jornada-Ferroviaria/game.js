@@ -84,6 +84,9 @@
         // junto com todos os que estão atrás dele.
         const cutAt = state.attachedWagons.indexOf(hit.number);
         if (cutAt < 0) return;
+        const detachCount = state.attachedWagons.length - cutAt;
+        const detachLabel = detachCount === 1 ? "1 vagão" : detachCount + " vagões";
+        if (!window.confirm("Desengatar " + detachLabel + " a partir do vagão " + hit.number + "?")) return;
 
         const trainS = START_S + state.trackOffset;
         const cutId = state.nextCutId++;
@@ -95,7 +98,8 @@
         // grupo separado permaneça exatamente onde estava antes do corte.
         wagonsToDetach.forEach((number, offset) => {
           const originalIndex = cutAt + offset;
-          const gap = 54 + originalIndex * TRAIN_SPACING;
+          // Pequena folga entre a locomotiva e o primeiro vagão separado.
+          const gap = 62 + originalIndex * TRAIN_SPACING;
           const wagonS = state.direction < 0
             ? trackSAhead(trainS, gap)
             : trackSBehind(trainS, gap);
@@ -126,9 +130,10 @@
       // Quando a locomotiva ainda está longe, o toque separa o vagão escolhido
       // e todos os que vêm atrás, preservando exatamente suas posições na via.
       if(!closeEnough){
-        const newCutId=state.nextCutId++;
         const parkedCut=state.detachedWagons.filter(w=>w.cutId===wagon.cutId&&w.number>=wagon.number);
         if(!parkedCut.length)return;
+        if (!window.confirm("Separar o vagão " + wagon.number + " e os vagões seguintes deste grupo?")) return;
+        const newCutId=state.nextCutId++;
         parkedCut.forEach(w=>{w.cutId=newCutId;});
         showBrakeNotice(parkedCut.length===1 ? "VAGÃO DESENGATADO" : parkedCut.length+" VAGÕES DESENGATADOS");
         return;
@@ -3567,6 +3572,48 @@
     }
   }
 
+  // Detecta o contato durante a marcha a ré. Os vagões são recolhidos
+  // automaticamente em sequência, sem depender de toque na tela.
+  function resolveReverseWagonContact(previousTrainS, nextTrainS) {
+    if (state.direction !== -1 || nextTrainS >= previousTrainS) return nextTrainS;
+    const route = state.activeYardRoute;
+    const contactGap = 54;
+    const contacts = state.detachedWagons
+      .filter(w => w.route === route && w.s < previousTrainS)
+      .map(w => ({ wagon: w, contactS: w.s + contactGap }))
+      .filter(item => item.contactS <= previousTrainS + 0.001 && item.contactS >= nextTrainS - 0.001)
+      .sort((a, b) => b.contactS - a.contactS);
+    if (!contacts.length) return nextTrainS;
+
+    const first = contacts[0].wagon;
+    const contactS = contacts[0].contactS;
+    const expectedNumber = state.attachedWagons.length
+      ? state.attachedWagons[state.attachedWagons.length - 1] + 1
+      : 1;
+    if (first.number !== expectedNumber) {
+      state.speed = 0;
+      state.throttlePoint = 0;
+      showBrakeNotice("ORDEM DE ENGATE: recolha primeiro o vagão " + expectedNumber);
+      return contactS;
+    }
+
+    const group = state.detachedWagons
+      .filter(w => w.cutId === first.cutId && w.route === route && w.number >= first.number)
+      .sort((a, b) => a.number - b.number);
+    const contiguous = group.length > 0 && group.every((w, i) =>
+      w.number === first.number + i &&
+      (i === 0 || Math.abs(Math.abs(group[i - 1].s - w.s) - TRAIN_SPACING) <= 14)
+    );
+    const toAttach = contiguous ? group : [first];
+    state.attachedWagons.push(...toAttach.map(w => w.number));
+    state.detachedWagons = state.detachedWagons.filter(w => !toAttach.includes(w));
+    showBrakeNotice(toAttach.length === 1
+      ? "VAGÃO " + first.number + " ENGATADO AUTOMATICAMENTE"
+      : toAttach.length + " VAGÕES ENGATADOS AUTOMATICAMENTE");
+    refreshControls();
+    return contactS;
+  }
+
   function update(dt) {
     if(state.paused)return;
     const limit=state.direction===0||state.throttlePoint===0?0:SPEED_LIMITS[state.throttlePoint];
@@ -3587,7 +3634,12 @@
     }
     if(state.speed>0&&state.direction!==0){
       const moved=state.speed/3.6*13*dt*state.direction;
-      state.trackOffset+=moved;state.distance+=Math.abs(moved);
+      const previousTrainS=START_S+state.trackOffset;
+      const proposedTrainS=previousTrainS+moved;
+      const resolvedTrainS=resolveReverseWagonContact(previousTrainS,proposedTrainS);
+      const actualMoved=resolvedTrainS-previousTrainS;
+      state.trackOffset=resolvedTrainS-START_S;
+      state.distance+=Math.abs(actualMoved);
     }
     if(state.distance>TRACK_LENGTH){state.distance=TRACK_LENGTH;state.speed=0;state.throttlePoint=0;}
     if (state.doorsOpen) {
