@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mundo Ferroviário — Visualização dos Cenários</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      background: #102b3f;
+      color: #f3f6f8;
+      font-family: Arial, sans-serif;
+    }
+    header { max-width: 1100px; margin: 0 auto 24px; }
+    h1 { color: #f0b323; margin-bottom: 8px; }
+    p { line-height: 1.5; }
+    main {
+      max-width: 1100px;
+      margin: auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr));
+      gap: 20px;
+    }
+    figure {
+      margin: 0;
+      padding: 12px;
+      background: #174a67;
+      border: 1px solid rgba(240,179,35,.45);
+      border-radius: 12px;
+    }
+    figcaption {
+      color: #f0b323;
+      font-weight: bold;
+      margin: 4px 4px 12px;
+    }
+    img {
+      display: block;
+      width: 100%;
+      height: auto;
+      background: #fff;
+      border-radius: 6px;
+    }
+    .nota { max-width: 1100px; margin: 22px auto 0; color: #d8e2e8; font-size: .92rem; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Visualização dos quatro cenários</h1>
+    <p>Mapas originais do simulador ferroviário top-down. Esta página apenas exibe as imagens; não altera os arquivos originais.</p>
+  </header>
+  <main>
+    <figure>
+      <figcaption>Cenário 1</figcaption>
+      <a href="./cenario-1.png" target="_blank" rel="noopener"><img src="./cenario-1.png" alt="Mapa do cenário 1"></a>
+    </figure>
+    <figure>
+      <figcaption>Cenário 2</figcaption>
+      <a href="./cenario-2.png" target="_blank" rel="noopener"><img src="./cenario-2.png" alt="Mapa do cenário 2"></a>
+    </figure>
+    <figure>
+      <figcaption>Cenário 3</figcaption>
+      <a href="./cenario-3.png" target="_blank" rel="noopener"><img src="./cenario-3.png" alt="Mapa do cenário 3"></a>
+    </figure>
+    <figure>
+      <figcaption>Cenário 4</figcaption>
+      <a href="./cenario-4.png" target="_blank" rel="noopener"><img src="./cenario-4.png" alt="Mapa do cenário 4"></a>
+    </figure>
+  </main>
+  <p class="nota">Toque em qualquer mapa para abri-lo individualmente em tamanho original.</p>
+</body>
+</html>
