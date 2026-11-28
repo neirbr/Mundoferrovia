@@ -3618,11 +3618,15 @@
     if(state.paused)return;
     const limit=state.direction===0||state.throttlePoint===0?0:SPEED_LIMITS[state.throttlePoint];
     const traction=state.direction!==0&&state.throttlePoint>0&&!state.emergency&&!state.doorsOpen;
+    // Com menos vagões, a locomotiva também precisa de menos esforço para frear.
+    // A composição completa mantém a frenagem atual; sozinha, a força chega a 2,5x.
+    const wagonLoadRatio=Math.min(1,state.attachedWagons.length/PASSENGER_WAGON_COUNT);
+    const brakeLoadFactor=1+(1-wagonLoadRatio)*1.5;
     if(state.emergency){
-      state.speed=Math.max(0,state.speed-7.5*dt);
+      state.speed=Math.max(0,state.speed-7.5*brakeLoadFactor*dt);
       if(state.speed<=0.05){state.speed=0;state.emergencyStopped=true;if(state.brake===0)beginEmergencyAirRecovery();else brakeStatus.textContent="Composição parada — alivie o freio até 0%";}
     }else if(state.brake>0){
-      state.speed=Math.max(0,state.speed-(0.35+state.brake/100*2.7)*dt);
+      state.speed=Math.max(0,state.speed-(0.35+state.brake/100*2.7)*brakeLoadFactor*dt);
     }else if(traction&&state.speed<limit){
       const baseAcceleration=0.40+state.throttlePoint*0.125;
       // Quanto menor a composição, maior a aceleração disponível.
