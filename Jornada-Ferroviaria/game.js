@@ -3625,9 +3625,11 @@
       state.speed=Math.max(0,state.speed-(0.35+state.brake/100*2.7)*dt);
     }else if(traction&&state.speed<limit){
       const baseAcceleration=0.40+state.throttlePoint*0.125;
-      const currentMass=LOCOMOTIVE_MASS+state.attachedWagons.length*WAGON_MASS;
-      const referenceMass=LOCOMOTIVE_MASS+PASSENGER_WAGON_COUNT*WAGON_MASS;
-      const loadFactor=Math.min(2.1,referenceMass/currentMass);
+      // Quanto menor a composição, maior a aceleração disponível.
+      // Com os oito vagões, mantém o desempenho atual; com a locomotiva
+      // sozinha, o fator chega a 2,5.
+      const wagonLoadRatio=Math.min(1,state.attachedWagons.length/PASSENGER_WAGON_COUNT);
+      const loadFactor=1+(1-wagonLoadRatio)*1.5;
       state.speed=Math.min(limit,state.speed+baseAcceleration*loadFactor*dt);
     }else{
       state.speed=Math.max(0,state.speed-0.12*dt);
