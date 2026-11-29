@@ -138,7 +138,7 @@ function tick(time){
   if(!lastTime) lastTime = time;
   const dt = Math.min((time-lastTime)/1000,.05); lastTime = time;
   if(!emergency && direction !== 'N' && power > 0 && brake < 100){
-    speed += (power * .012 - brake * .0008) * dt;
+    speed += (power * .012 - brake * .003) * dt;
   } else {
     speed -= (0.018 + brake * .0018) * dt;
   }
