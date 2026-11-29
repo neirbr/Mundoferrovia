@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#102b3f">
+<title>Condução Top-Down | Mundo Ferroviário</title>
+<style>
+:root{--navy:#102b3f;--blue:#174a67;--gold:#f0b323;--white:#f3f6f8;--muted:#b8c9d3}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--navy);color:var(--white);font-family:Arial,sans-serif}
+body{padding:12px}
+button{font:inherit;touch-action:manipulation}
+.screen{width:min(100%,760px);margin:0 auto}
+h1,h2{color:var(--gold);text-align:center;margin:8px 0 12px}
+.subtitle{text-align:center;color:var(--muted);margin:0 0 20px}
+.panel{background:var(--blue);border:1px solid #42677d;border-radius:14px;padding:16px;margin:12px 0}
+.choice-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.choice{min-height:100px;border:2px solid #55788b;border-radius:12px;background:#12364e;color:var(--white);padding:12px;font-weight:bold}
+.choice:focus,.choice.selected{border-color:var(--gold);outline:none;box-shadow:0 0 0 2px #f0b32333}
+.choice small{display:block;color:var(--muted);font-weight:normal;margin-top:8px}
+.primary{display:block;width:100%;border:0;border-radius:10px;background:var(--gold);color:#172b38;font-weight:bold;padding:14px;margin-top:14px}
+.secondary{background:#244f68;color:var(--white);border:1px solid #7793a3}
+.hidden{display:none!important}
+#mapFrame{position:relative;width:min(100%,520px);margin:0 auto;background:#152d3a;overflow:hidden;border:2px solid #45677a;border-radius:10px;line-height:0}
+#mapImage{display:block;width:100%;height:auto;min-height:320px;object-fit:contain}
+#train{position:absolute;left:50%;top:14%;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;gap:2px;width:48px;z-index:3;pointer-events:none;filter:drop-shadow(0 2px 3px #000b)}
+.vehicle{width:38px;height:43px;border:2px solid #d9e2e7;border-radius:7px;background:linear-gradient(90deg,#263b48 0 18%,#c4cdd1 18% 82%,#263b48 82%);position:relative}
+.vehicle:before,.vehicle:after{content:"";position:absolute;left:-3px;right:-3px;height:5px;background:#18232a;border-radius:2px}
+.vehicle:before{top:5px}.vehicle:after{bottom:5px}
+.locomotive{width:44px;height:54px;background:linear-gradient(90deg,#8e2424 0 17%,#e0b52e 17% 83%,#8e2424 83%);border-color:#f8d76c}
+.locomotive:before{top:7px}.locomotive:after{bottom:7px}
+.loco-window{position:absolute;left:10px;right:10px;top:8px;height:12px;background:#243d4b;border:1px solid #f3d36a;border-radius:3px}
+.train-label{font-size:9px;line-height:1;color:white;background:#102b3fdd;border-radius:4px;padding:2px 4px;margin-top:2px}
+#status{max-width:520px;margin:8px auto;text-align:center;color:var(--muted);font-size:13px}
+#controls{width:min(100%,760px);margin:12px auto 0;display:grid;grid-template-columns:.85fr .9fr .9fr 1.55fr .9fr;gap:5px;align-items:stretch}
+.control{min-width:0;background:#12364e;border:1px solid #42677d;border-radius:10px;padding:7px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:5px}
+.control-title{font-size:clamp(9px,2.5vw,12px);font-weight:bold;color:var(--white);white-space:nowrap}
+.control button{border:0;border-radius:8px;background:#24536d;color:white;font-weight:bold;min-width:28px;min-height:28px;padding:4px 8px}
+.control .round{width:42px;height:42px;border-radius:50%;border:2px solid var(--gold);font-size:18px}
+.control .value{font-size:13px;font-weight:bold;color:var(--gold);min-height:16px}
+.arrow-stack{display:flex;flex-direction:column;gap:3px;align-items:center}
+.power-buttons{display:flex;gap:4px}
+#brake{width:100%;accent-color:var(--gold);margin:8px 0}
+#emergency{background:#c92d2d;border:2px solid #ffb0a8;width:42px;height:42px;border-radius:50%;font-size:21px}
+#backButton{max-width:520px;margin:10px auto}
+.note{font-size:12px;color:var(--muted);text-align:center;margin:8px 0}
+@media(max-width:380px){body{padding:6px}#controls{gap:3px}.control{padding:6px 2px}.control .round,#emergency{width:36px;height:36px}.control button{min-width:25px;min-height:26px;padding:3px 5px}.vehicle{width:32px;height:38px}.locomotive{width:38px;height:48px}}
+</style>
+</head>
+<body>
+<main class="screen">
+<section id="selection">
+<h1>Condução Ferroviária</h1>
+<p class="subtitle">Escolha o cenário para iniciar a operação</p>
+<div class="panel">
+<h2>Cenários disponíveis</h2>
+<div class="choice-grid">
+<button class="choice selected" data-scenario="1">CENÁRIO 1<small>Primeiro trecho ferroviário</small></button>
+<button class="choice" data-scenario="2">CENÁRIO 2<small>Segundo trecho ferroviário</small></button>
+</div>
+<h2 style="margin-top:22px">Tipo de viagem</h2>
+<div class="choice-grid">
+<button class="choice selected" data-route="complete">VIAGEM COMPLETA<small>Seguir pela linha principal</small></button>
+<button class="choice" data-route="station">DESVIO PARA A ESTAÇÃO<small>Utilizar o desvio inferior</small></button>
+</div>
+<button id="start" class="primary">INICIAR MISSÃO</button>
+</div>
+<p class="note">Os mapas são carregados diretamente desta pasta. As imagens originais não são modificadas.</p>
+</section>
+
+<section id="game" class="hidden">
+<h1 id="missionTitle">Cenário 1</h1>
+<div id="mapFrame">
+<img id="mapImage" alt="Mapa original do cenário" draggable="false">
+<div id="train" aria-label="Composição com uma locomotiva e cinco vagões">
+<div class="vehicle locomotive"><span class="loco-window"></span></div>
+<div class="vehicle"></div><div class="vehicle"></div><div class="vehicle"></div><div class="vehicle"></div><div class="vehicle"></div>
+<div class="train-label">1 LOC + 5 VAG</div>
+</div>
+</div>
+<div id="status">Composição parada · Direção neutra · Potência 0</div>
+<div id="controls">
+<div class="control">
+<span class="control-title">BUZINA</span>
+<button class="round" id="horn" aria-label="Buzina">♬</button>
+</div>
+<div class="control">
+<span class="control-title">DIREÇÃO</span>
+<div class="arrow-stack"><button id="directionUp" aria-label="Avançar direção">▲</button><span class="value" id="directionValue">N</span><button id="directionDown" aria-label="Recuar direção">▼</button></div>
+</div>
+<div class="control">
+<span class="control-title">POTÊNCIA</span>
+<div class="arrow-stack"><button id="powerUp" aria-label="Aumentar potência">▲</button><span class="value" id="powerValue">0</span><button id="powerDown" aria-label="Diminuir potência">▼</button></div>
+</div>
+<div class="control">
+<span class="control-title">FREIO</span>
+<input id="brake" type="range" min="0" max="100" value="0" aria-label="Freio">
+<span class="value" id="brakeValue">0%</span>
+</div>
+<div class="control">
+<span class="control-title">EMERGÊNCIA</span>
+<button id="emergency" aria-label="Freio de emergência">!</button>
+</div>
+</div>
+<p class="note">A movimentação é manual. A direção não movimenta a composição sozinha.</p>
+<button id="backButton" class="primary secondary">VOLTAR À SELEÇÃO</button>
+</section>
+</main>
+<script>
+(() => {
+const selection = document.getElementById('selection');
+const game = document.getElementById('game');
+const mapImage = document.getElementById('mapImage');
+const train = document.getElementById('train');
+const status = document.getElementById('status');
+let scenario = 1, route = 'complete', direction = 'N', power = 0, brake = 0;
+let positionY = 14, speed = 0, lastTime = 0, animation = 0, emergency = false;
+const START_X = 50;
+document.querySelectorAll('[data-scenario]').forEach(button => button.addEventListener('click', () => {
+  scenario = Number(button.dataset.scenario);
+  document.querySelectorAll('[data-scenario]').forEach(b => b.classList.toggle('selected', b === button));
+}));
+document.querySelectorAll('[data-route]').forEach(button => button.addEventListener('click', () => {
+  route = button.dataset.route;
+  document.querySelectorAll('[data-route]').forEach(b => b.classList.toggle('selected', b === button));
+}));
+function updateTrain(){ train.style.left = START_X + '%'; train.style.top = positionY + '%'; }
+function updateStatus(){
+  document.getElementById('directionValue').textContent = direction;
+  document.getElementById('powerValue').textContent = power;
+  document.getElementById('brakeValue').textContent = brake + '%';
+  const routeText = route === 'station' ? 'Desvio inferior · Estação' : 'Linha principal · Viagem completa';
+  status.textContent = (speed > .02 ? 'Composição em movimento' : 'Composição parada') + ' · Direção ' + direction + ' · Potência ' + power + ' · ' + routeText;
+}
+function stop(){ speed = 0; power = 0; direction = 'N'; brake = 100; emergency = true; document.getElementById('brake').value = 100; updateStatus(); }
+function tick(time){
+  if(!lastTime) lastTime = time;
+  const dt = Math.min((time-lastTime)/1000,.05); lastTime = time;
+  if(!emergency && direction !== 'N' && power > 0 && brake < 100){
+    speed += (power * .012 - brake * .0008) * dt;
+  } else {
+    speed -= (0.018 + brake * .0018) * dt;
+  }
+  speed = Math.max(0,Math.min(speed, .22));
+  if(direction !== 'N' && speed > 0){
+    const sign = direction === 'F' ? 1 : -1;
+    positionY += sign * speed * 32 * dt;
+    positionY = Math.max(8,Math.min(91,positionY));
+    updateTrain();
+  }
+  updateStatus();
+  animation = requestAnimationFrame(tick);
+}
+function startGame(){
+  mapImage.src = './cenario-' + scenario + '.png';
+  mapImage.onerror = () => { status.textContent = 'Não foi possível carregar o mapa. Verifique o arquivo cenario-' + scenario + '.png na pasta conducao-topdow.'; };
+  document.getElementById('missionTitle').textContent = 'Cenário ' + scenario;
+  selection.classList.add('hidden'); game.classList.remove('hidden');
+  direction='N'; power=0; brake=0; speed=0; positionY=14; emergency=false;
+  document.getElementById('brake').value=0; updateTrain(); updateStatus();
+  cancelAnimationFrame(animation); lastTime=0; animation=requestAnimationFrame(tick);
+}
+document.getElementById('start').addEventListener('click', startGame);
+document.getElementById('backButton').addEventListener('click', () => {
+  cancelAnimationFrame(animation); game.classList.add('hidden'); selection.classList.remove('hidden');
+});
+function changeDirection(step){
+  const values=['R','N','F']; let i=values.indexOf(direction);
+  direction=values[Math.max(0,Math.min(2,i+step))]; updateStatus();
+}
+document.getElementById('directionUp').addEventListener('click',()=>changeDirection(1));
+document.getElementById('directionDown').addEventListener('click',()=>changeDirection(-1));
+document.getElementById('powerUp').addEventListener('click',()=>{if(!emergency)power=Math.min(8,power+1);updateStatus();});
+document.getElementById('powerDown').addEventListener('click',()=>{power=Math.max(0,power-1);updateStatus();});
+document.getElementById('brake').addEventListener('input',e=>{brake=Number(e.target.value);if(brake<100)emergency=false;updateStatus();});
+document.getElementById('emergency').addEventListener('click',stop);
+document.getElementById('horn').addEventListener('click',()=>{
+  try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const osc=ctx.createOscillator();const gain=ctx.createGain();osc.type='sawtooth';osc.frequency.value=390;gain.gain.value=.08;osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.45);osc.onended=()=>ctx.close();}catch(e){}
+});
+updateStatus();
+})();
+</script>
+</body>
+</html>
