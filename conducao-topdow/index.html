@@ -150,12 +150,19 @@ document.querySelectorAll('[data-route]').forEach(button => button.addEventListe
   document.querySelectorAll('[data-route]').forEach(b => b.classList.toggle('selected', b === button));
 }));
 function getTrainGeometry(){
-  const lengths = vehicles.map(vehicle => vehicle.classList.contains('locomotive') ? 30 : 25);
+  // A geometria do trilho usa coordenadas da imagem original (1086px),
+  // enquanto os veículos são dimensionados em pixels na tela.
+  const frame = document.getElementById('mapFrame');
+  const scale = MAP_WIDTH / Math.max(1, frame.clientWidth);
+  const lengths = vehicles.map(vehicle =>
+    (vehicle.classList.contains('locomotive') ? 30 : 25) * scale
+  );
+  const clearance = 4 * scale;
   const centers = [0];
   for(let i=1;i<vehicles.length;i++){
-    centers[i] = centers[i-1] + lengths[i-1]/2 + lengths[i]/2 + VEHICLE_CLEARANCE;
+    centers[i] = centers[i-1] + lengths[i-1]/2 + lengths[i]/2 + clearance;
   }
-  return {scale:1,lengths,centers};
+  return {scale,lengths,centers};
 }
 function updateTrain(){
   const {scale,lengths,centers} = getTrainGeometry();
