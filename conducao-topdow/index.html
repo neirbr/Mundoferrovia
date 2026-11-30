@@ -128,7 +128,7 @@ const train = document.getElementById('train');
 const status = document.getElementById('status');
 let scenario = 1, route = 'complete', direction = 'N', power = 0, brake = 0;
 let trackDistance = 370, speed = 0, lastTime = 0, animation = 0, emergency = false;
-const MAP_WIDTH = 1086, MAP_HEIGHT = 1448, VEHICLE_CLEARANCE = 2;
+const MAP_WIDTH = 1086, MAP_HEIGHT = 1448;
 const trackSvg = document.createElementNS('http://www.w3.org/2000/svg','svg');
 const trackPath = document.createElementNS('http://www.w3.org/2000/svg','path');
 trackPath.setAttribute('d', `M 0 122 H 795 C 889 122 946 200 946 287 V 702 C 946 810 891 862 784 862 H 632 C 515 862 452 793 452 690 V 560 C 452 432 375 367 263 367 C 145 367 56 437 56 549 V 1025 C 56 1160 132 1235 272 1235 H 315 C 446 1235 482 1336 585 1336 H 920`);
@@ -157,7 +157,7 @@ function getTrainGeometry(){
   const lengths = vehicles.map(vehicle =>
     (vehicle.classList.contains('locomotive') ? 30 : 25) * scale
   );
-  const clearance = 4 * scale;
+  const clearance = 14 * scale;
   const centers = [0];
   for(let i=1;i<vehicles.length;i++){
     centers[i] = centers[i-1] + lengths[i-1]/2 + lengths[i]/2 + clearance;
@@ -189,7 +189,7 @@ function updateTrain(){
     const gap=Math.hypot(dx,dy)*scale;
     part.style.left=(((endA.x+endB.x)/2)/MAP_WIDTH*100)+'%';
     part.style.top=(((endA.y+endB.y)/2)/MAP_HEIGHT*100)+'%';
-    part.style.width='6px';
+    part.style.width='10px';
     part.style.height='2px';
     part.style.transform='translate(-50%,-50%) rotate('+(Math.atan2(dy,dx)*180/Math.PI)+'deg)';
   });
