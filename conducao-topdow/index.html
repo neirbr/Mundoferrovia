@@ -285,9 +285,11 @@ function tick(time){
     } else if(direction !== 'N' && power > 0){
       // Cada ponto de potência tem seu próprio limite e acelera gradualmente.
       const limit = speedLimits[power];
-      const acceleration = 0.45 + power * 0.5;
-      if(speed < limit) speed = Math.min(limit, speed + acceleration * dt);
-      else if(speed > limit) speed = Math.max(limit, speed - 0.12 * dt);
+      // A força de aceleração cresce com cada ponto de potência,
+      // permitindo alcançar o limite selecionado e continuar ao subir o ponto.
+      const acceleration = 1.0 + power * 0.9;
+      if(speed < limit - 0.01) speed = Math.min(limit, speed + acceleration * dt);
+      else if(speed > limit + 0.01) speed = Math.max(limit, speed - 0.12 * dt);
     } else {
       // Inércia: sem potência o trem perde velocidade lentamente.
       speed = Math.max(0, speed - 0.08 * dt);
