@@ -141,13 +141,12 @@ document.querySelectorAll('[data-route]').forEach(button => button.addEventListe
   document.querySelectorAll('[data-route]').forEach(b => b.classList.toggle('selected', b === button));
 }));
 function getTrainGeometry(){
-  const scale = train.clientWidth / MAP_WIDTH || 1;
-  const lengths = vehicles.map(vehicle => vehicle.offsetWidth || (vehicle.classList.contains('locomotive') ? 46 : 34));
+  const lengths = vehicles.map(vehicle => vehicle.classList.contains('locomotive') ? 46 : 34);
   const centers = [0];
   for(let i=1;i<vehicles.length;i++){
-    centers[i] = centers[i-1] + (lengths[i-1]/2 + lengths[i]/2 + VEHICLE_CLEARANCE) / scale;
+    centers[i] = centers[i-1] + lengths[i-1]/2 + lengths[i]/2 + VEHICLE_CLEARANCE;
   }
-  return {scale,lengths,centers};
+  return {scale:1,lengths,centers};
 }
 function updateTrain(){
   const {scale,lengths,centers} = getTrainGeometry();
@@ -212,7 +211,7 @@ function startGame(){
   document.getElementById('missionTitle').textContent = 'Cenário ' + scenario;
   selection.classList.add('hidden'); game.classList.remove('hidden');
   direction='N'; power=0; brake=0; speed=0; emergency=false;
-  trackDistance=Math.max(370,getTrainGeometry().centers[vehicles.length-1]+(vehicles[vehicles.length-1].offsetWidth/2+24)/(train.clientWidth/MAP_WIDTH));
+  trackDistance=Math.max(370,getTrainGeometry().centers[vehicles.length-1]+getTrainGeometry().lengths[vehicles.length-1]/2+24);
   document.getElementById('brake').value=0; updateTrain(); updateStatus();
   cancelAnimationFrame(animation); lastTime=0; animation=requestAnimationFrame(tick);
 }
