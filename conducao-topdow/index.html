@@ -235,17 +235,20 @@ function updateTrain(){
     part.style.transform='translate(-50%,-50%) rotate('+(Math.atan2(dy,dx)*180/Math.PI)+'deg)';
   });
 }
+function formatSpeed(value){
+  return Math.max(0,value).toFixed(1).replace('.',',');
+}
 function updateStatus(){
-  document.getElementById('speedValue').textContent = String(Math.round(speed));
+  document.getElementById('speedValue').textContent = formatSpeed(speed);
   const lockButton = document.getElementById('speedLock');
   lockButton.textContent = speedLock ? 'LIBERAR VELOCIDADE' : 'TRAVAR VELOCIDADE';
   lockButton.classList.toggle('active', speedLock);
-  document.getElementById('speedHint').textContent = speedLock ? 'Velocidade mantida em ' + Math.round(targetSpeed) + ' km/h' : 'Velocidade atual';
+  document.getElementById('speedHint').textContent = speedLock ? 'Velocidade mantida em ' + formatSpeed(targetSpeed) + ' km/h' : 'Velocidade atual';
   document.getElementById('directionValue').textContent = direction;
   document.getElementById('powerValue').textContent = power;
   document.getElementById('brakeValue').textContent = brake + '%';
   const routeText = route === 'station' ? 'Desvio inferior · Estação' : 'Linha principal · Viagem completa';
-  status.textContent = (speed > .2 ? 'Composição em movimento' : 'Composição parada') + ' · Direção ' + direction + ' · Potência ' + power + (power ? ' · Limite ' + speedLimits[power] + ' km/h' : '') + ' · ' + routeText;
+  status.textContent = (speed > .05 ? 'Composição em movimento' : 'Composição parada') + ' · Direção ' + direction + ' · Potência ' + power + (power ? ' · Limite ' + speedLimits[power] + ' km/h' : '') + ' · ' + routeText;
 }
 function stop(){ speedLock = false; targetSpeed = 0; speed = 0; power = 0; direction = 'N'; brake = 100; emergency = true; document.getElementById('brake').value = 100; updateStatus(); }
 function transitionToNextScenario(){
@@ -340,7 +343,7 @@ document.getElementById('brake').addEventListener('input',e=>{brake=Number(e.tar
 document.getElementById('emergency').addEventListener('click',stop);
 document.getElementById('speedLock').addEventListener('click',()=>{
   if(speedLock){speedLock=false;targetSpeed=0;}
-  else if(speed>0.5 && direction!=='N' && brake===0 && !emergency){
+  else if(speed>0.05 && direction!=='N' && brake===0 && !emergency){
     targetSpeed=speed;speedLock=true;
   } else {
     document.getElementById('speedHint').textContent='Acelere primeiro e depois trave a velocidade';
