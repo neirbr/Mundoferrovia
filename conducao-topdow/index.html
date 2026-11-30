@@ -57,6 +57,14 @@ box-shadow:inset 0 0 0 1px #fff9,inset 0 -1px 2px #49360899}
 .loco-window{display:none}
 .train-label{display:none}
 #status{max-width:520px;margin:8px auto;text-align:center;color:var(--muted);font-size:13px}
+#speedPanel{max-width:520px;margin:10px auto;background:#0d2638;border:1px solid #55788b;border-radius:12px;padding:10px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.speed-readout{display:flex;align-items:baseline;gap:6px;white-space:nowrap}
+#speedValue{font-size:30px;line-height:1;font-weight:bold;color:var(--gold);font-variant-numeric:tabular-nums}
+.speed-unit{font-size:12px;color:var(--muted);font-weight:bold}
+#speedLock{border:1px solid #f0b323;border-radius:9px;background:#244f68;color:white;font-weight:bold;font-size:12px;padding:10px 12px;min-height:40px}
+#speedLock.active{background:#f0b323;color:#172b38}
+#speedHint{font-size:10px;color:var(--muted);margin-top:4px}
+@media(max-width:380px){#speedPanel{padding:8px;gap:6px}#speedValue{font-size:26px}#speedLock{font-size:10px;padding:8px 7px}}
 #controls{width:min(100%,760px);margin:12px auto 0;display:grid;grid-template-columns:.85fr .9fr .9fr 1.55fr .9fr;gap:5px;align-items:stretch}
 .control{min-width:0;background:#12364e;border:1px solid #42677d;border-radius:10px;padding:7px 4px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:5px}
 .control-title{font-size:clamp(9px,2.5vw,12px);font-weight:bold;color:var(--white);white-space:nowrap}
@@ -104,6 +112,14 @@ box-shadow:inset 0 0 0 1px #fff9,inset 0 -1px 2px #49360899}
 </div>
 </div>
 <div id="status">Composição parada · Direção neutra · Potência 0</div>
+<div id="speedPanel">
+  <div>
+    <div class="control-title">VELOCÍMETRO</div>
+    <div class="speed-readout"><span id="speedValue">0</span><span class="speed-unit">km/h</span></div>
+    <div id="speedHint">Velocidade atual</div>
+  </div>
+  <button id="speedLock" type="button">TRAVAR VELOCIDADE</button>
+</div>
 <div id="controls">
 <div class="control">
 <span class="control-title">BUZINA</span>
@@ -139,7 +155,7 @@ const mapImage = document.getElementById('mapImage');
 const train = document.getElementById('train');
 const status = document.getElementById('status');
 let scenario = 1, route = 'complete', direction = 'N', power = 0, brake = 0;
-let trackDistance = 370, speed = 0, lastTime = 0, animation = 0, emergency = false;
+let trackDistance = 370, speed = 0, lastTime = 0, animation = 0, emergency = false, speedLock = false, targetSpeed = 0;
 const MAP_WIDTH = 1086, MAP_HEIGHT = 1448;
 const trackSvg = document.createElementNS('http://www.w3.org/2000/svg','svg');
 const trackPath = document.createElementNS('http://www.w3.org/2000/svg','path');
@@ -207,20 +223,30 @@ function updateTrain(){
   });
 }
 function updateStatus(){
+  document.getElementById('speedValue').textContent = String(Math.round(speed * 180));
+  const lockButton = document.getElementById('speedLock');
+  lockButton.textContent = speedLock ? 'LIBERAR VELOCIDADE' : 'TRAVAR VELOCIDADE';
+  lockButton.classList.toggle('active', speedLock);
+  document.getElementById('speedHint').textContent = speedLock ? 'Velocidade mantida em ' + Math.round(targetSpeed * 180) + ' km/h' : 'Velocidade atual';
   document.getElementById('directionValue').textContent = direction;
   document.getElementById('powerValue').textContent = power;
   document.getElementById('brakeValue').textContent = brake + '%';
   const routeText = route === 'station' ? 'Desvio inferior · Estação' : 'Linha principal · Viagem completa';
   status.textContent = (speed > .02 ? 'Composição em movimento' : 'Composição parada') + ' · Direção ' + direction + ' · Potência ' + power + ' · ' + routeText;
 }
-function stop(){ speed = 0; power = 0; direction = 'N'; brake = 100; emergency = true; document.getElementById('brake').value = 100; updateStatus(); }
+function stop(){ speedLock = false; targetSpeed = 0; speed = 0; power = 0; direction = 'N'; brake = 100; emergency = true; document.getElementById('brake').value = 100; updateStatus(); }
 function tick(time){
   if(!lastTime) lastTime = time;
   const dt = Math.min((time-lastTime)/1000,.05); lastTime = time;
-  if(!emergency && direction !== 'N' && power > 0 && brake < 100){
-    speed += (power * .012 - brake * .003) * dt;
+  if(speedLock && !emergency && direction !== 'N' && brake === 0){
+    speed = targetSpeed;
   } else {
-    speed -= (0.018 + brake * .0018) * dt;
+    if(speedLock){ speedLock = false; targetSpeed = 0; }
+    if(!emergency && direction !== 'N' && power > 0 && brake < 100){
+      speed += (power * .012 - brake * .003) * dt;
+    } else {
+      speed -= (0.018 + brake * .0018) * dt;
+    }
   }
   speed = Math.max(0,Math.min(speed, .22));
   if(direction !== 'N' && speed > 0){
@@ -238,7 +264,7 @@ function startGame(){
   mapImage.onerror = () => { status.textContent = 'Não foi possível carregar o mapa. Verifique o arquivo cenario-' + scenario + '.png na pasta conducao-topdow.'; };
   document.getElementById('missionTitle').textContent = 'Cenário ' + scenario;
   selection.classList.add('hidden'); game.classList.remove('hidden');
-  direction='N'; power=0; brake=0; speed=0; emergency=false;
+  direction='N'; power=0; brake=0; speed=0; emergency=false; speedLock=false; targetSpeed=0;
   trackDistance=Math.max(370,getTrainGeometry().centers[vehicles.length-1]+getTrainGeometry().lengths[vehicles.length-1]/2+24);
   document.getElementById('brake').value=0; updateTrain(); updateStatus();
   cancelAnimationFrame(animation); lastTime=0; animation=requestAnimationFrame(tick);
@@ -248,15 +274,25 @@ document.getElementById('backButton').addEventListener('click', () => {
   cancelAnimationFrame(animation); game.classList.add('hidden'); selection.classList.remove('hidden');
 });
 function changeDirection(step){
+  speedLock=false; targetSpeed=0;
   const values=['R','N','F']; let i=values.indexOf(direction);
   direction=values[Math.max(0,Math.min(2,i+step))]; updateStatus();
 }
 document.getElementById('directionUp').addEventListener('click',()=>changeDirection(1));
 document.getElementById('directionDown').addEventListener('click',()=>changeDirection(-1));
-document.getElementById('powerUp').addEventListener('click',()=>{if(!emergency)power=Math.min(8,power+1);updateStatus();});
-document.getElementById('powerDown').addEventListener('click',()=>{power=Math.max(0,power-1);updateStatus();});
-document.getElementById('brake').addEventListener('input',e=>{brake=Number(e.target.value);if(brake<100)emergency=false;updateStatus();});
+document.getElementById('powerUp').addEventListener('click',()=>{speedLock=false;targetSpeed=0;if(!emergency)power=Math.min(8,power+1);updateStatus();});
+document.getElementById('powerDown').addEventListener('click',()=>{speedLock=false;targetSpeed=0;power=Math.max(0,power-1);updateStatus();});
+document.getElementById('brake').addEventListener('input',e=>{brake=Number(e.target.value);if(brake>0){speedLock=false;targetSpeed=0;}if(brake<100)emergency=false;updateStatus();});
 document.getElementById('emergency').addEventListener('click',stop);
+document.getElementById('speedLock').addEventListener('click',()=>{
+  if(speedLock){speedLock=false;targetSpeed=0;}
+  else if(speed>0.005 && direction!=='N' && brake===0 && !emergency){
+    targetSpeed=speed;speedLock=true;
+  } else {
+    document.getElementById('speedHint').textContent='Acelere primeiro e depois trave a velocidade';
+  }
+  updateStatus();
+});
 document.getElementById('horn').addEventListener('click',()=>{
   try{const ctx=new (window.AudioContext||window.webkitAudioContext)();const osc=ctx.createOscillator();const gain=ctx.createGain();osc.type='sawtooth';osc.frequency.value=390;gain.gain.value=.08;osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.45);osc.onended=()=>ctx.close();}catch(e){}
 });
