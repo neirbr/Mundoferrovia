@@ -127,7 +127,7 @@ const MAP_WIDTH = 1086, MAP_HEIGHT = 1448;
 const speedLimits = [0,12,22,32,42,53,63,75,90];
 const trackSvg = document.createElementNS('http://www.w3.org/2000/svg','svg');
 const trackPath = document.createElementNS('http://www.w3.org/2000/svg','path');
-const completeTrackD = `M 0 122 H 795 C 889 122 946 200 946 287 V 702 C 946 810 891 862 784 862 H 632 C 515 862 452 793 452 690 V 560 C 452 432 375 367 263 367 C 145 367 56 437 56 549 V 1025 C 56 1140 150 1205 260 1205 H 795 C 889 1205 920 1250 920 1319 V 1448`;
+const completeTrackD = `M 0 122 H 795 C 889 122 946 200 946 287 V 702 C 946 810 891 862 784 862 H 632 C 515 862 452 793 452 690 V 560 C 452 432 375 367 263 367 C 145 367 56 437 56 549 V 1025 C 56 1105 150 1170 260 1170 H 1086`;
 const stationTrackD = `M 0 122 H 795 C 889 122 946 200 946 287 V 702 C 946 810 891 862 784 862 H 632 C 515 862 452 793 452 690 V 560 C 452 432 375 367 263 367 C 145 367 56 437 56 549 V 1025 C 56 1140 150 1205 260 1205 H 795 C 889 1205 920 1250 920 1319 V 1336`;
 const scenario3TrackD = `M 0 55 H 218 C 274 55 303 91 303 148 V 1160 C 303 1223 344 1260 405 1260 H 758 C 834 1260 875 1220 875 1150 V 770 C 875 700 837 665 770 665 H 550 C 488 665 450 625 450 565 V 145 C 450 90 488 55 548 55 H 1086`;
 trackPath.setAttribute('d', completeTrackD);
@@ -216,7 +216,7 @@ function transitionToNextScenario(){
     mapImage.src = './cenario-' + scenario + '.png';
     configureTrack();
     const geometry = getTrainGeometry();
-    trackDistance = Math.max(370,geometry.centers[vehicles.length-1]+geometry.lengths[vehicles.length-1]/2+24);
+    trackDistance = Math.max(geometry.centers[vehicles.length-1]+geometry.lengths[vehicles.length-1]/2+24, 36);
     updateTrain();
     overlay.classList.add('hidden');
     transitioning = false;
@@ -255,7 +255,7 @@ function tick(time){
     const sign = direction === 'F' ? 1 : -1;
     trackDistance += sign * speed * 0.55 * dt;
     trackDistance = Math.max(0,Math.min(trackLength,trackDistance));
-    if(trackDistance===trackLength && sign>0 && scenario<3 && route==='complete'){
+    if(trackDistance >= trackLength - 1 && sign > 0 && scenario < 3 && route === 'complete'){
       transitionToNextScenario();
     } else if(trackDistance===0 || trackDistance===trackLength){
       speed=0;
