@@ -28,7 +28,7 @@ h1,h2{color:var(--gold);text-align:center;margin:8px 0 12px}
 .vehicle{position:absolute;left:0;top:0;transform-origin:center;background-image:url("https://raw.githubusercontent.com/neirbr/Mundoferrovia/main/conducao-topdow/composicao.png");background-repeat:no-repeat;background-position:0 0;filter:drop-shadow(0 1px 1px #0009)}
 .wagon{width:36px;height:8px;background-size:63.5px 8px;background-position:0 0}
 .locomotive{width:42px;height:9px;background-size:98px 10.25px;background-position:-56.2px 0}
-.coupler{position:absolute;left:0;top:0;width:4px;height:2px;border:1px solid #aeb8bc;border-radius:1px;background:linear-gradient(180deg,#d0d5d6,#39474e);transform-origin:center;z-index:2;box-shadow:0 0 1px #000}
+.coupler{position:absolute;left:0;top:0;width:6px;height:2px;border:1px solid #aeb8bc;border-radius:1px;background:linear-gradient(180deg,#d0d5d6,#39474e);transform-origin:center;z-index:2;box-shadow:0 0 1px #000}
 .loco-window{display:none}
 .train-label{display:none}
 #status{max-width:520px;margin:8px auto;text-align:center;color:var(--muted);font-size:13px}
@@ -115,7 +115,7 @@ const train = document.getElementById('train');
 const status = document.getElementById('status');
 let scenario = 1, route = 'complete', direction = 'N', power = 0, brake = 0;
 let trackDistance = 370, speed = 0, lastTime = 0, animation = 0, emergency = false;
-const MAP_WIDTH = 1086, MAP_HEIGHT = 1448, VEHICLE_GAP = 44;
+const MAP_WIDTH = 1086, MAP_HEIGHT = 1448, VEHICLE_GAP = 52;
 const trackSvg = document.createElementNS('http://www.w3.org/2000/svg','svg');
 const trackPath = document.createElementNS('http://www.w3.org/2000/svg','path');
 trackPath.setAttribute('d', `M 0 122 H 795 C 889 122 946 200 946 287 V 702 C 946 810 891 862 784 862 H 632 C 515 862 452 793 452 690 V 560 C 452 432 375 367 263 367 C 145 367 56 437 56 549 V 1025 C 56 1160 132 1235 272 1235 H 315 C 446 1235 482 1336 585 1336 H 920`);
