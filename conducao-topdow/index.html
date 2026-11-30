@@ -174,8 +174,8 @@ function updateTrain(){
     const gap=Math.hypot(dx,dy)*scale;
     part.style.left=(((endA.x+endB.x)/2)/MAP_WIDTH*100)+'%';
     part.style.top=(((endA.y+endB.y)/2)/MAP_HEIGHT*100)+'%';
-    part.style.width=Math.max(3,gap)+'px';
-    part.style.height='3px';
+    part.style.width='9px';
+    part.style.height='2px';
     part.style.transform='translate(-50%,-50%) rotate('+(Math.atan2(dy,dx)*180/Math.PI)+'deg)';
   });
 }
