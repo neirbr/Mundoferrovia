@@ -25,13 +25,13 @@ h1,h2{color:var(--gold);text-align:center;margin:8px 0 12px}
 #mapFrame{position:relative;width:min(100%,520px);margin:0 auto;background:#152d3a;overflow:hidden;border:2px solid #45677a;border-radius:10px;line-height:0}
 #mapImage{display:block;width:100%;height:auto;min-height:320px;object-fit:contain}
 #train{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;filter:drop-shadow(0 2px 3px #000b)}
-.vehicle{position:absolute;left:0;top:0;width:14px;height:8px;transform-origin:center;border:1px solid #8fa6b3;border-radius:2px;background:linear-gradient(180deg,#344d5d 0 15%,#102b3f 15% 85%,#263d4a 85%);box-shadow:inset 0 0 0 1px #071a27,0 1px 2px #0009}
+.vehicle{position:absolute;left:0;top:0;width:12px;height:7px;transform-origin:center;border:1px solid #8fa6b3;border-radius:2px;background:linear-gradient(180deg,#344d5d 0 15%,#102b3f 15% 85%,#263d4a 85%);box-shadow:inset 0 0 0 1px #071a27,0 1px 2px #0009}
 .vehicle:before,.vehicle:after{content:"";position:absolute;left:2px;right:2px;height:2px;background:#111a20;border:1px solid #77858b;border-radius:2px;box-shadow:0 0 0 1px #080e12}
 .vehicle:before{top:-2px}.vehicle:after{bottom:-2px}
 .wagon-deck{position:absolute;inset:1px 2px;border:1px solid #718b99;border-radius:1px;background:linear-gradient(180deg,#294b60,#102b3f 45%,#1d4054);box-shadow:inset 0 0 0 1px #091c29}
 .wagon-deck:before{content:"";position:absolute;inset:1px 2px;border-left:1px solid #91a6b1;border-right:1px solid #91a6b1;opacity:.8}
 .wagon-deck:after{content:"";position:absolute;left:1px;right:1px;top:50%;height:1px;background:#607b89}
-.locomotive{width:17px;height:9px;border:1px solid #f4c64b;border-radius:3px;background:linear-gradient(180deg,#d4a12a 0 13%,#102b3f 13% 87%,#d4a12a 87%);box-shadow:inset 0 0 0 1px #071a27,0 2px 3px #000b}
+ .locomotive{width:15px;height:8px;border:1px solid #f4c64b;border-radius:3px;background:linear-gradient(180deg,#d4a12a 0 13%,#102b3f 13% 87%,#d4a12a 87%);box-shadow:inset 0 0 0 1px #071a27,0 2px 3px #000b}
 .locomotive:before,.locomotive:after{left:2px;right:2px;height:2px;background:#171f24;border-color:#a2aeb3}
 .locomotive:before{top:-2px}.locomotive:after{bottom:-2px}
 .loco-cab{position:absolute;left:2px;top:1px;width:6px;height:6px;border:1px solid #e6bb4d;border-radius:1px;background:linear-gradient(90deg,#263f50,#9cc4d2 45%,#24465a);box-shadow:inset 0 0 0 1px #102b3f}
@@ -124,7 +124,7 @@ const train = document.getElementById('train');
 const status = document.getElementById('status');
 let scenario = 1, route = 'complete', direction = 'N', power = 0, brake = 0;
 let trackDistance = 370, speed = 0, lastTime = 0, animation = 0, emergency = false;
-const MAP_WIDTH = 1086, MAP_HEIGHT = 1448, VEHICLE_GAP = 20;
+const MAP_WIDTH = 1086, MAP_HEIGHT = 1448, VEHICLE_GAP = 25;
 const trackSvg = document.createElementNS('http://www.w3.org/2000/svg','svg');
 const trackPath = document.createElementNS('http://www.w3.org/2000/svg','path');
 trackPath.setAttribute('d', `M 0 122 H 795 C 889 122 946 200 946 287 V 702 C 946 810 891 862 784 862 H 632 C 515 862 452 793 452 690 V 560 C 452 432 375 367 263 367 C 145 367 56 437 56 549 V 1025 C 56 1160 132 1235 272 1235 H 315 C 446 1235 482 1336 585 1336 H 920`);
