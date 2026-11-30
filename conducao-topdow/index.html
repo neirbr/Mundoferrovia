@@ -27,7 +27,7 @@ h1,h2{color:var(--gold);text-align:center;margin:8px 0 12px}
 #train{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;filter:drop-shadow(0 2px 3px #000b)}
 .vehicle{position:absolute;left:0;top:0;transform-origin:center;box-sizing:border-box;isolation:isolate;filter:drop-shadow(0 2px 2px #07131dcc)}
 /* Carro de passageiros visto de cima: teto central, duas fileiras de janelas e truques nas extremidades */
-.wagon{width:34px;height:11px;border:1px solid #344750;border-radius:5px;background:
+.wagon{width:30px;height:10px;border:1px solid #344750;border-radius:5px;background:
 linear-gradient(90deg,#263a43 0 3%,transparent 3% 97%,#263a43 97%),
 linear-gradient(180deg,#253b48 0 13%,#8da2aa 14%,#e8eeee 23%,#d4dfe2 50%,#eef2f2 77%,#82969e 86%,#253b48 87% 100%);
 box-shadow:inset 0 0 0 1px #ffffffa0,inset 0 -2px 3px #263b4666}
@@ -35,7 +35,7 @@ box-shadow:inset 0 0 0 1px #ffffffa0,inset 0 -2px 3px #263b4666}
 repeating-linear-gradient(90deg,#173b50 0 4px,#75a6b8 4px 5px,#c4d9df 5px 6px,#173b50 6px 8px),
 linear-gradient(180deg,#d9e2e4,#9aabb0);box-shadow:0 0 0 1px #ffffff9c,inset 0 0 3px #071c2a}
 .wagon:after{content:"";position:absolute;left:3px;right:3px;top:1px;bottom:1px;border-top:1px solid #fff9;border-bottom:1px solid #172b35;box-shadow:inset 0 0 0 1px #ffffff24,p inset 0 0 0 0 transparent}
-.locomotive{width:40px;height:13px;border:1px solid #263d49;border-radius:7px;background:
+.locomotive{width:36px;height:12px;border:1px solid #263d49;border-radius:7px;background:
 linear-gradient(90deg,#172d38 0 5%,transparent 5% 95%,#172d38 95%),
 linear-gradient(180deg,#263d49 0 9%,#d49b13 10%,#f2c52d 22%,#e9b51d 42%,#f8d64a 50%,#dca719 72%,#b47d0b 88%,#263d49 91% 100%);
 box-shadow:inset 0 0 0 1px #fff8,inset 0 -3px 4px #4a360088}
@@ -128,7 +128,7 @@ const train = document.getElementById('train');
 const status = document.getElementById('status');
 let scenario = 1, route = 'complete', direction = 'N', power = 0, brake = 0;
 let trackDistance = 370, speed = 0, lastTime = 0, animation = 0, emergency = false;
-const MAP_WIDTH = 1086, MAP_HEIGHT = 1448, VEHICLE_CLEARANCE = 5;
+const MAP_WIDTH = 1086, MAP_HEIGHT = 1448, VEHICLE_CLEARANCE = 3;
 const trackSvg = document.createElementNS('http://www.w3.org/2000/svg','svg');
 const trackPath = document.createElementNS('http://www.w3.org/2000/svg','path');
 trackPath.setAttribute('d', `M 0 122 H 795 C 889 122 946 200 946 287 V 702 C 946 810 891 862 784 862 H 632 C 515 862 452 793 452 690 V 560 C 452 432 375 367 263 367 C 145 367 56 437 56 549 V 1025 C 56 1160 132 1235 272 1235 H 315 C 446 1235 482 1336 585 1336 H 920`);
@@ -150,7 +150,7 @@ document.querySelectorAll('[data-route]').forEach(button => button.addEventListe
   document.querySelectorAll('[data-route]').forEach(b => b.classList.toggle('selected', b === button));
 }));
 function getTrainGeometry(){
-  const lengths = vehicles.map(vehicle => vehicle.classList.contains('locomotive') ? 40 : 34);
+  const lengths = vehicles.map(vehicle => vehicle.classList.contains('locomotive') ? 36 : 30);
   const centers = [0];
   for(let i=1;i<vehicles.length;i++){
     centers[i] = centers[i-1] + lengths[i-1]/2 + lengths[i]/2 + VEHICLE_CLEARANCE;
@@ -182,7 +182,7 @@ function updateTrain(){
     const gap=Math.hypot(dx,dy)*scale;
     part.style.left=(((endA.x+endB.x)/2)/MAP_WIDTH*100)+'%';
     part.style.top=(((endA.y+endB.y)/2)/MAP_HEIGHT*100)+'%';
-    part.style.width='8px';
+    part.style.width='7px';
     part.style.height='2px';
     part.style.transform='translate(-50%,-50%) rotate('+(Math.atan2(dy,dx)*180/Math.PI)+'deg)';
   });
