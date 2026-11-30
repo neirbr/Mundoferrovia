@@ -25,10 +25,10 @@ h1,h2{color:var(--gold);text-align:center;margin:8px 0 12px}
 #mapFrame{position:relative;width:min(100%,520px);margin:0 auto;background:#152d3a;overflow:hidden;border:2px solid #45677a;border-radius:10px;line-height:0}
 #mapImage{display:block;width:100%;height:auto;min-height:320px;object-fit:contain}
 #train{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;filter:drop-shadow(0 2px 3px #000b)}
-.vehicle{position:absolute;left:0;top:0;width:42px;height:9px;transform-origin:center;background-image:url("https://raw.githubusercontent.com/neirbr/Mundoferrovia/main/conducao-topdow/composicao.png");background-repeat:no-repeat;background-size:73.75px 9.375px;background-position:0 0;filter:drop-shadow(0 1px 1px #0009)}
-.wagon{width:42px;height:9px;background-position:0 0}
-.locomotive{width:31.5px;height:9px;background-position:-42.25px 0}
-.coupler{position:absolute;left:0;top:0;width:7px;height:2px;border:1px solid #aeb8bc;border-radius:1px;background:linear-gradient(180deg,#d0d5d6,#39474e);transform-origin:center;z-index:2;box-shadow:0 0 1px #000}
+.vehicle{position:absolute;left:0;top:0;transform-origin:center;background-image:url("https://raw.githubusercontent.com/neirbr/Mundoferrovia/main/conducao-topdow/composicao.png");background-repeat:no-repeat;background-position:0 0;filter:drop-shadow(0 1px 1px #0009)}
+.wagon{width:36px;height:8px;background-size:63.5px 8px;background-position:0 0}
+.locomotive{width:35px;height:9px;background-size:81.5px 10.25px;background-position:-46.7px 0}
+.coupler{position:absolute;left:0;top:0;width:4px;height:2px;border:1px solid #aeb8bc;border-radius:1px;background:linear-gradient(180deg,#d0d5d6,#39474e);transform-origin:center;z-index:2;box-shadow:0 0 1px #000}
 .loco-window{display:none}
 .train-label{display:none}
 #status{max-width:520px;margin:8px auto;text-align:center;color:var(--muted);font-size:13px}
@@ -72,10 +72,10 @@ h1,h2{color:var(--gold);text-align:center;margin:8px 0 12px}
 <h1 id="missionTitle">Cenário 1</h1>
 <div id="mapFrame">
 <img id="mapImage" alt="Mapa original do cenário" draggable="false">
-<div id="train" aria-label="Composição com uma locomotiva e oito vagões">
+<div id="train" aria-label="Composição com uma locomotiva e seis vagões">
 <div class="vehicle locomotive"></div>
-<div class="vehicle wagon"></div><div class="vehicle wagon"></div><div class="vehicle wagon"></div><div class="vehicle wagon"></div><div class="vehicle wagon"></div><div class="vehicle wagon"></div><div class="vehicle wagon"></div><div class="vehicle wagon"></div>
-<div class="train-label">1 LOC + 8 VAG</div>
+<div class="vehicle wagon"></div><div class="vehicle wagon"></div><div class="vehicle wagon"></div><div class="vehicle wagon"></div><div class="vehicle wagon"></div><div class="vehicle wagon"></div>
+<div class="train-label">1 LOC + 6 VAG</div>
 </div>
 </div>
 <div id="status">Composição parada · Direção neutra · Potência 0</div>
@@ -115,7 +115,7 @@ const train = document.getElementById('train');
 const status = document.getElementById('status');
 let scenario = 1, route = 'complete', direction = 'N', power = 0, brake = 0;
 let trackDistance = 370, speed = 0, lastTime = 0, animation = 0, emergency = false;
-const MAP_WIDTH = 1086, MAP_HEIGHT = 1448, VEHICLE_GAP = 48;
+const MAP_WIDTH = 1086, MAP_HEIGHT = 1448, VEHICLE_GAP = 40;
 const trackSvg = document.createElementNS('http://www.w3.org/2000/svg','svg');
 const trackPath = document.createElementNS('http://www.w3.org/2000/svg','path');
 trackPath.setAttribute('d', `M 0 122 H 795 C 889 122 946 200 946 287 V 702 C 946 810 891 862 784 862 H 632 C 515 862 452 793 452 690 V 560 C 452 432 375 367 263 367 C 145 367 56 437 56 549 V 1025 C 56 1160 132 1235 272 1235 H 315 C 446 1235 482 1336 585 1336 H 920`);
@@ -139,8 +139,8 @@ document.querySelectorAll('[data-route]').forEach(button => button.addEventListe
 function updateTrain(){
   const pointAt = distance => {
     const p = trackPath.getPointAtLength(Math.max(0,Math.min(trackLength,distance)));
-    const before = trackPath.getPointAtLength(Math.max(0,Math.min(trackLength,distance-3)));
-    const after = trackPath.getPointAtLength(Math.max(0,Math.min(trackLength,distance+3)));
+    const before = trackPath.getPointAtLength(Math.max(0,Math.min(trackLength,distance-6)));
+    const after = trackPath.getPointAtLength(Math.max(0,Math.min(trackLength,distance+6)));
     return {p, angle:Math.atan2(after.y-before.y,after.x-before.x)*180/Math.PI};
   };
   vehicles.forEach((vehicle,index)=>{
