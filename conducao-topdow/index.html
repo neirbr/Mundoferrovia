@@ -163,11 +163,24 @@ function getTrainGeometry(){
 }
 function updateTrain(){
   const {scale,lengths,centers} = getTrainGeometry();
-  const pointAt = distance => {
+  // Correção visual aplicada somente à composição: o mapa e o traçado-base não mudam.
+  // No trecho inferior do cenário 1, a composição é acompanhada até o centro do trilho.
+  const visualPointAt = distance => {
     const d = Math.max(0,Math.min(trackLength,distance));
     const p = trackPath.getPointAtLength(d);
-    const before = trackPath.getPointAtLength(Math.max(0,d-5));
-    const after = trackPath.getPointAtLength(Math.min(trackLength,d+5));
+    let offsetY = 0;
+    if(scenario === 1 && route === 'complete' && p.y > 1025){
+      const t = Math.max(0,Math.min(1,(p.y-1025)/(1170-1025)));
+      const smooth = t*t*(3-2*t);
+      offsetY = 42*smooth;
+    }
+    return {x:p.x,y:p.y+offsetY};
+  };
+  const pointAt = distance => {
+    const d = Math.max(0,Math.min(trackLength,distance));
+    const p = visualPointAt(d);
+    const before = visualPointAt(Math.max(0,d-5));
+    const after = visualPointAt(Math.min(trackLength,d+5));
     return {p,angle:Math.atan2(after.y-before.y,after.x-before.x)};
   };
   const poses = vehicles.map((vehicle,index)=>{
@@ -210,19 +223,24 @@ function transitionToNextScenario(){
   speedLock = false; targetSpeed = 0;
   const overlay = document.getElementById('transitionOverlay');
   overlay.classList.remove('hidden');
-  setTimeout(()=>{
-    scenario += 1;
-    document.getElementById('missionTitle').textContent = 'Cenário ' + scenario;
-    mapImage.src = './cenario-' + scenario + '.png';
+  scenario += 1;
+  document.getElementById('missionTitle').textContent = 'Cenário ' + scenario;
+  mapImage.onload = () => {
     configureTrack();
-    const geometry = getTrainGeometry();
-    trackDistance = Math.max(geometry.centers[vehicles.length-1]+geometry.lengths[vehicles.length-1]/2+24, 36);
+    // Reaparece no ponto inicial padrão do novo mapa, sem reaproveitar a distância anterior.
+    trackDistance = 370;
     updateTrain();
     overlay.classList.add('hidden');
     transitioning = false;
     lastTime = 0;
     updateStatus();
-  },500);
+  };
+  mapImage.onerror = () => {
+    status.textContent = 'Não foi possível carregar o cenário ' + scenario + '.';
+    overlay.classList.add('hidden');
+    transitioning = false;
+  };
+  mapImage.src = './cenario-' + scenario + '.png';
 }
 function tick(time){
   if(transitioning){ animation=requestAnimationFrame(tick); return; }
@@ -254,10 +272,13 @@ function tick(time){
   if(direction !== 'N' && speed > 0){
     const sign = direction === 'F' ? 1 : -1;
     trackDistance += sign * speed * 0.55 * dt;
-    trackDistance = Math.max(0,Math.min(trackLength,trackDistance));
-    if(trackDistance >= trackLength - 1 && sign > 0 && scenario < 3 && route === 'complete'){
+    trackDistance = Math.max(0,trackDistance);
+    const geometry = getTrainGeometry();
+    const rearClearance = geometry.centers[vehicles.length-1] + geometry.lengths[vehicles.length-1]/2;
+    const wholeTrainPastEnd = trackDistance >= trackLength + rearClearance;
+    if(wholeTrainPastEnd && sign > 0 && scenario < 3 && route === 'complete'){
       transitionToNextScenario();
-    } else if(trackDistance===0 || trackDistance===trackLength){
+    } else if(trackDistance === 0 || wholeTrainPastEnd){
       speed=0;
     }
     updateTrain();
