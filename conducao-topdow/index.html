@@ -25,10 +25,14 @@ h1,h2{color:var(--gold);text-align:center;margin:8px 0 12px}
 #mapFrame{position:relative;width:min(100%,520px);margin:0 auto;background:#152d3a;overflow:hidden;border:2px solid #45677a;border-radius:10px;line-height:0}
 #mapImage{display:block;width:100%;height:auto;min-height:320px;object-fit:contain}
 #train{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;filter:drop-shadow(0 2px 3px #000b)}
-.vehicle{position:absolute;left:0;top:0;transform-origin:center;background-image:url("https://raw.githubusercontent.com/neirbr/Mundoferrovia/main/conducao-topdow/composicao.png");background-repeat:no-repeat;background-position:0 0;filter:drop-shadow(0 1px 1px #0009)}
-.wagon{width:36px;height:8px;background-size:63.5px 8px;background-position:0 0}
-.locomotive{width:42px;height:9px;background-size:98px 10.25px;background-position:-56.2px 0}
-.coupler{position:absolute;left:0;top:0;width:6px;height:2px;border:1px solid #aeb8bc;border-radius:1px;background:linear-gradient(180deg,#d0d5d6,#39474e);transform-origin:center;z-index:2;box-shadow:0 0 1px #000}
+.vehicle{position:absolute;left:0;top:0;transform-origin:center;box-sizing:border-box;filter:drop-shadow(0 1px 1px #0009);border:1px solid #273b45}
+.wagon{width:34px;height:11px;border:1px solid #aeb9bf;border-radius:3px;background:linear-gradient(180deg,#f9fbfc 0%,#dce4e8 24%,#ffffff 48%,#cbd5da 78%,#eef2f4 100%);box-shadow:inset 0 0 0 1px #ffffff}
+.wagon:before{content:"";position:absolute;left:4px;right:4px;top:2px;bottom:2px;border:1px solid #b5c0c5;border-radius:1px;background:repeating-linear-gradient(90deg,#e9eef0 0 5px,#c8d2d7 5px 6px)}
+.wagon:after{content:"";position:absolute;left:1px;right:1px;top:1px;height:1px;background:#fff}
+.locomotive{width:46px;height:13px;border:1px solid #263c49;border-radius:4px;background:linear-gradient(180deg,#f5c83d 0%,#e5a900 35%,#f8d34f 58%,#bd8500 100%);box-shadow:inset 0 0 0 1px #ffe58a}
+.locomotive:before{content:"";position:absolute;left:5px;top:1px;width:14px;height:9px;border:1px solid #173c5a;border-radius:2px;background:linear-gradient(180deg,#65a6c9,#17496d 55%,#0e2d48);box-shadow:inset 0 1px 1px #b5e5ff}
+.locomotive:after{content:"";position:absolute;right:3px;top:3px;width:16px;height:5px;border-radius:2px;background:linear-gradient(180deg,#ffdf62,#d28d00);box-shadow:0 0 0 1px #a87400}
+.coupler{position:absolute;left:0;top:0;width:9px;height:2px;border:1px solid #c3cbd0;border-radius:1px;background:linear-gradient(180deg,#f1f3f4,#39474e);transform-origin:center;z-index:2;box-shadow:0 0 1px #000}
 .loco-window{display:none}
 .train-label{display:none}
 #status{max-width:520px;margin:8px auto;text-align:center;color:var(--muted);font-size:13px}
@@ -115,7 +119,7 @@ const train = document.getElementById('train');
 const status = document.getElementById('status');
 let scenario = 1, route = 'complete', direction = 'N', power = 0, brake = 0;
 let trackDistance = 370, speed = 0, lastTime = 0, animation = 0, emergency = false;
-const MAP_WIDTH = 1086, MAP_HEIGHT = 1448, VEHICLE_GAP = 52;
+const MAP_WIDTH = 1086, MAP_HEIGHT = 1448, VEHICLE_CLEARANCE = 8;
 const trackSvg = document.createElementNS('http://www.w3.org/2000/svg','svg');
 const trackPath = document.createElementNS('http://www.w3.org/2000/svg','path');
 trackPath.setAttribute('d', `M 0 122 H 795 C 889 122 946 200 946 287 V 702 C 946 810 891 862 784 862 H 632 C 515 862 452 793 452 690 V 560 C 452 432 375 367 263 367 C 145 367 56 437 56 549 V 1025 C 56 1160 132 1235 272 1235 H 315 C 446 1235 482 1336 585 1336 H 920`);
@@ -143,14 +147,20 @@ function updateTrain(){
     const after = trackPath.getPointAtLength(Math.max(0,Math.min(trackLength,distance+6)));
     return {p, angle:Math.atan2(after.y-before.y,after.x-before.x)*180/Math.PI};
   };
+  const vehicleLengths = vehicles.map(vehicle => vehicle.classList.contains('locomotive') ? 46 : 34);
+  const centers = [0];
+  for(let i=1;i<vehicles.length;i++){
+    centers[i] = centers[i-1] + vehicleLengths[i-1]/2 + vehicleLengths[i]/2 + VEHICLE_CLEARANCE;
+  }
   vehicles.forEach((vehicle,index)=>{
-    const {p,angle} = pointAt(trackDistance-index*VEHICLE_GAP);
+    const {p,angle} = pointAt(trackDistance-centers[index]);
     vehicle.style.left = (p.x/MAP_WIDTH*100)+'%';
     vehicle.style.top = (p.y/MAP_HEIGHT*100)+'%';
-    vehicle.style.transform = index === 0 ? 'translate(-50%,-50%) rotate('+angle+'deg) translateX(3.5px)' : 'translate(-50%,-50%) rotate('+angle+'deg)';
+    vehicle.style.transform = 'translate(-50%,-50%) rotate('+angle+'deg)';
   });
   couplers.forEach((part,index)=>{
-    const {p,angle} = pointAt(trackDistance-(index+.5)*VEHICLE_GAP);
+    const middle = (centers[index]+centers[index+1])/2;
+    const {p,angle} = pointAt(trackDistance-middle);
     part.style.left = (p.x/MAP_WIDTH*100)+'%';
     part.style.top = (p.y/MAP_HEIGHT*100)+'%';
     part.style.transform = 'translate(-50%,-50%) rotate('+angle+'deg)';
