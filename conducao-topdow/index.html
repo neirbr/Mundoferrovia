@@ -211,7 +211,8 @@ function startGame(){
   mapImage.onerror = () => { status.textContent = 'Não foi possível carregar o mapa. Verifique o arquivo cenario-' + scenario + '.png na pasta conducao-topdow.'; };
   document.getElementById('missionTitle').textContent = 'Cenário ' + scenario;
   selection.classList.add('hidden'); game.classList.remove('hidden');
-  direction='N'; power=0; brake=0; speed=0; emergency=false;\n  trackDistance=Math.max(370,getTrainGeometry().centers[vehicles.length-1]+(vehicles[vehicles.length-1].offsetWidth/2+24)/(train.clientWidth/MAP_WIDTH));
+  direction='N'; power=0; brake=0; speed=0; emergency=false;
+  trackDistance=Math.max(370,getTrainGeometry().centers[vehicles.length-1]+(vehicles[vehicles.length-1].offsetWidth/2+24)/(train.clientWidth/MAP_WIDTH));
   document.getElementById('brake').value=0; updateTrain(); updateStatus();
   cancelAnimationFrame(animation); lastTime=0; animation=requestAnimationFrame(tick);
 }
