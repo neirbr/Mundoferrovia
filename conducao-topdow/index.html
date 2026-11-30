@@ -157,7 +157,7 @@ function getTrainGeometry(){
   const lengths = vehicles.map(vehicle =>
     (vehicle.classList.contains('locomotive') ? 30 : 25) * scale
   );
-  const clearance = 2 * scale;
+  const clearance = 0.5 * scale;
   const centers = [0];
   for(let i=1;i<vehicles.length;i++){
     centers[i] = centers[i-1] + lengths[i-1]/2 + lengths[i]/2 + clearance;
@@ -189,7 +189,7 @@ function updateTrain(){
     const gap=Math.hypot(dx,dy)*scale;
     part.style.left=(((endA.x+endB.x)/2)/MAP_WIDTH*100)+'%';
     part.style.top=(((endA.y+endB.y)/2)/MAP_HEIGHT*100)+'%';
-    part.style.width='4px';
+    part.style.width='3px';
     part.style.height='2px';
     part.style.transform='translate(-50%,-50%) rotate('+(Math.atan2(dy,dx)*180/Math.PI)+'deg)';
   });
