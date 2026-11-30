@@ -172,7 +172,10 @@ function updateTrain(){
     if(scenario === 1 && route === 'complete' && p.y > 1025){
       const t = Math.max(0,Math.min(1,(p.y-1025)/(1170-1025)));
       const smooth = t*t*(3-2*t);
-      offsetY = 52*smooth;
+      // Mantém a reta exatamente onde está e acrescenta apenas um pequeno
+      // ajuste no arco inferior, onde a composição ainda fica ligeiramente acima.
+      const curveBump = 8 * Math.sin(Math.PI * t);
+      offsetY = 52*smooth + curveBump;
     }
     return {x:p.x,y:p.y+offsetY};
   };
