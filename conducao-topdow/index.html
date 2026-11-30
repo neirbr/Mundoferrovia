@@ -23,6 +23,10 @@ h1,h2{color:var(--gold);text-align:center;margin:8px 0 12px}
 .secondary{background:#244f68;color:var(--white);border:1px solid #7793a3}
 .hidden{display:none!important}
 #mapFrame{position:relative;width:min(100%,520px);margin:0 auto;background:#152d3a;overflow:hidden;border:2px solid #45677a;border-radius:10px;line-height:0}
+#transitionOverlay{position:absolute;inset:0;z-index:8;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;background:#081b2af2;color:#f3f6f8;font-weight:bold;letter-spacing:1px;text-align:center}
+#transitionOverlay.hidden{display:none!important}
+.loading-spinner{width:34px;height:34px;border:4px solid #ffffff44;border-top-color:#f0b323;border-radius:50%;animation:loadingSpin .65s linear infinite}
+@keyframes loadingSpin{to{transform:rotate(360deg)}}
 #mapImage{display:block;width:100%;height:auto;min-height:320px;object-fit:contain}
 #train{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;filter:drop-shadow(0 2px 3px #000b)}
 .vehicle{position:absolute;left:0;top:0;transform-origin:center;box-sizing:border-box;isolation:isolate;filter:drop-shadow(0 2px 2px #07131dcc)}
@@ -105,6 +109,7 @@ box-shadow:inset 0 0 0 1px #fff9,inset 0 -1px 2px #49360899}
 <h1 id="missionTitle" class="hidden">Cenário 1</h1>
 <div id="mapFrame">
 <img id="mapImage" alt="Mapa original do cenário" draggable="false">
+<div id="transitionOverlay" class="hidden"><div class="loading-spinner"></div><span>CARREGANDO PRÓXIMO CENÁRIO...</span></div>
 <div id="train" aria-label="Composição com uma locomotiva e seis vagões">
 <div class="vehicle locomotive"></div>
 <div class="vehicle wagon"></div><div class="vehicle wagon"></div><div class="vehicle wagon"></div><div class="vehicle wagon"></div><div class="vehicle wagon"></div><div class="vehicle wagon"></div>
@@ -155,13 +160,19 @@ const mapImage = document.getElementById('mapImage');
 const train = document.getElementById('train');
 const status = document.getElementById('status');
 let scenario = 1, route = 'complete', direction = 'N', power = 0, brake = 0;
-let trackDistance = 370, speed = 0, lastTime = 0, animation = 0, emergency = false, speedLock = false, targetSpeed = 0;
+let trackDistance = 370, speed = 0, lastTime = 0, animation = 0, emergency = false, speedLock = false, targetSpeed = 0, transitioning = false;
 const MAP_WIDTH = 1086, MAP_HEIGHT = 1448;
 const trackSvg = document.createElementNS('http://www.w3.org/2000/svg','svg');
 const trackPath = document.createElementNS('http://www.w3.org/2000/svg','path');
-trackPath.setAttribute('d', `M 0 122 H 795 C 889 122 946 200 946 287 V 702 C 946 810 891 862 784 862 H 632 C 515 862 452 793 452 690 V 560 C 452 432 375 367 263 367 C 145 367 56 437 56 549 V 1025 C 56 1160 132 1235 272 1235 H 315 C 446 1235 482 1336 585 1336 H 920`);
+const completeTrackD = `M 0 122 H 795 C 889 122 946 200 946 287 V 702 C 946 810 891 862 784 862 H 632 C 515 862 452 793 452 690 V 560 C 452 432 375 367 263 367 C 145 367 56 437 56 549 V 1448`;
+const stationTrackD = `M 0 122 H 795 C 889 122 946 200 946 287 V 702 C 946 810 891 862 784 862 H 632 C 515 862 452 793 452 690 V 560 C 452 432 375 367 263 367 C 145 367 56 437 56 549 V 1025 C 56 1160 132 1235 272 1235 H 315 C 446 1235 482 1336 585 1336 H 920`;
+trackPath.setAttribute('d', completeTrackD);
 trackSvg.appendChild(trackPath);
-const trackLength = trackPath.getTotalLength();
+let trackLength = trackPath.getTotalLength();
+function configureTrack(){
+  trackPath.setAttribute('d', route === 'station' ? stationTrackD : completeTrackD);
+  trackLength = trackPath.getTotalLength();
+}
 const vehicles = Array.from(train.querySelectorAll('.vehicle'));
 const couplers = vehicles.slice(1).map(() => {
   const part = document.createElement('div');
@@ -235,7 +246,28 @@ function updateStatus(){
   status.textContent = (speed > .02 ? 'Composição em movimento' : 'Composição parada') + ' · Direção ' + direction + ' · Potência ' + power + ' · ' + routeText;
 }
 function stop(){ speedLock = false; targetSpeed = 0; speed = 0; power = 0; direction = 'N'; brake = 100; emergency = true; document.getElementById('brake').value = 100; updateStatus(); }
+function transitionToNextScenario(){
+  if(transitioning || scenario !== 1 || route !== 'complete') return;
+  transitioning = true;
+  speedLock = false; targetSpeed = 0;
+  const overlay = document.getElementById('transitionOverlay');
+  overlay.classList.remove('hidden');
+  setTimeout(()=>{
+    scenario = 2;
+    document.getElementById('missionTitle').textContent = 'Cenário 2';
+    mapImage.src = './cenario-2.png';
+    configureTrack();
+    const geometry = getTrainGeometry();
+    trackDistance = Math.max(370,geometry.centers[vehicles.length-1]+geometry.lengths[vehicles.length-1]/2+24);
+    updateTrain();
+    overlay.classList.add('hidden');
+    transitioning = false;
+    lastTime = 0;
+    updateStatus();
+  },500);
+}
 function tick(time){
+  if(transitioning){ animation=requestAnimationFrame(tick); return; }
   if(!lastTime) lastTime = time;
   const dt = Math.min((time-lastTime)/1000,.05); lastTime = time;
   if(speedLock && !emergency && direction !== 'N' && brake === 0){
@@ -253,18 +285,25 @@ function tick(time){
     const sign = direction === 'F' ? 1 : -1;
     trackDistance += sign * speed * 145 * dt;
     trackDistance = Math.max(0,Math.min(trackLength,trackDistance));
-    if(trackDistance===0 || trackDistance===trackLength) speed=0;
+    if(trackDistance===trackLength && sign>0 && scenario===1 && route==='complete'){
+      transitionToNextScenario();
+    } else if(trackDistance===0 || trackDistance===trackLength){
+      speed=0;
+    }
     updateTrain();
   }
   updateStatus();
   animation = requestAnimationFrame(tick);
 }
 function startGame(){
+  transitioning=false;
+  document.getElementById('transitionOverlay').classList.add('hidden');
+  configureTrack();
   mapImage.src = './cenario-' + scenario + '.png';
   mapImage.onerror = () => { status.textContent = 'Não foi possível carregar o mapa. Verifique o arquivo cenario-' + scenario + '.png na pasta conducao-topdow.'; };
   document.getElementById('missionTitle').textContent = 'Cenário ' + scenario;
   selection.classList.add('hidden'); game.classList.remove('hidden');
-  direction='N'; power=0; brake=0; speed=0; emergency=false; speedLock=false; targetSpeed=0;
+  direction='N'; power=0; brake=0; speed=0; emergency=false; speedLock=false; targetSpeed=0; transitioning=false;
   trackDistance=Math.max(370,getTrainGeometry().centers[vehicles.length-1]+getTrainGeometry().lengths[vehicles.length-1]/2+24);
   document.getElementById('brake').value=0; updateTrain(); updateStatus();
   cancelAnimationFrame(animation); lastTime=0; animation=requestAnimationFrame(tick);
