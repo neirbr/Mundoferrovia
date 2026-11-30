@@ -172,7 +172,7 @@ function updateTrain(){
     if(scenario === 1 && route === 'complete' && p.y > 1025){
       const t = Math.max(0,Math.min(1,(p.y-1025)/(1170-1025)));
       const smooth = t*t*(3-2*t);
-      offsetY = 42*smooth;
+      offsetY = 52*smooth;
     }
     return {x:p.x,y:p.y+offsetY};
   };
