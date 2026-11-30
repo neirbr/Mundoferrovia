@@ -122,7 +122,7 @@ const mapImage = document.getElementById('mapImage');
 const train = document.getElementById('train');
 const status = document.getElementById('status');
 let scenario = 1, route = 'complete', direction = 'N', power = 0, brake = 0;
-let trackDistance = 370, speed = 0, lastTime = 0, animation = 0, emergency = false, speedLock = false, targetSpeed = 0, transitioning = false;
+let trackDistance = 370, speed = 0, lastTime = 0, animation = 0, emergency = false, speedLock = false, targetSpeed = 0, transitioning = false, tractionAcceleration = 0;
 const MAP_WIDTH = 1086, MAP_HEIGHT = 1448;
 const speedLimits = [0,12,22,32,42,53,63,75,90];
 const trackSvg = document.createElementNS('http://www.w3.org/2000/svg','svg');
@@ -203,7 +203,7 @@ function updateStatus(){
   const routeText = route === 'station' ? 'Desvio inferior · Estação' : 'Linha principal · Viagem completa';
   status.textContent = (speed > .05 ? 'Composição em movimento' : 'Composição parada') + ' · Direção ' + direction + ' · Potência ' + power + (power ? ' · Limite ' + speedLimits[power] + ' km/h' : '') + ' · ' + routeText;
 }
-function stop(){ speedLock = false; targetSpeed = 0; speed = 0; power = 0; direction = 'N'; brake = 100; emergency = true; document.getElementById('brake').value = 100; updateStatus(); }
+function stop(){ speedLock = false; targetSpeed = 0; speed = 0; tractionAcceleration = 0; power = 0; direction = 'N'; brake = 100; emergency = true; document.getElementById('brake').value = 100; updateStatus(); }
 function transitionToNextScenario(){
   if(transitioning || scenario >= 3 || route !== 'complete') return;
   transitioning = true;
@@ -232,16 +232,21 @@ function tick(time){
     speed = targetSpeed;
   } else {
     if(speedLock){ speedLock = false; targetSpeed = 0; }
-    if(emergency){ speed = 0; }
+    if(emergency){ speed = 0; tractionAcceleration = 0; }
     else if(brake > 0){
+      tractionAcceleration += (0 - tractionAcceleration) * Math.min(1, dt * 0.9);
       const brakingForce = 0.08 + (brake / 100) * 3.0;
       speed = Math.max(0, speed - brakingForce * dt);
     } else if(direction !== 'N' && power > 0){
       const limit = speedLimits[power];
-      const acceleration = 1.0 + power * 0.9;
-      if(speed < limit - 0.01) speed = Math.min(limit, speed + acceleration * dt);
+      // A força de tração cresce suavemente com a potência selecionada.
+      // No nível 5, por exemplo, a aceleração estabiliza em cerca de 1,65 km/h por segundo.
+      const targetAcceleration = 0.25 + power * 0.28;
+      tractionAcceleration += (targetAcceleration - tractionAcceleration) * Math.min(1, dt * 0.75);
+      if(speed < limit - 0.01) speed = Math.min(limit, speed + tractionAcceleration * dt);
       else if(speed > limit + 0.01) speed = Math.max(limit, speed - 0.12 * dt);
     } else {
+      tractionAcceleration += (0 - tractionAcceleration) * Math.min(1, dt * 0.75);
       speed = Math.max(0, speed - 0.08 * dt);
     }
   }
@@ -268,7 +273,7 @@ function startGame(){
   mapImage.onerror = () => { status.textContent = 'Não foi possível carregar o mapa. Verifique o arquivo cenario-' + scenario + '.png na pasta conducao-topdow.'; };
   document.getElementById('missionTitle').textContent = 'Cenário ' + scenario;
   selection.classList.add('hidden'); game.classList.remove('hidden');
-  direction='N'; power=0; brake=0; speed=0; emergency=false; speedLock=false; targetSpeed=0; transitioning=false;
+  direction='N'; power=0; brake=0; speed=0; tractionAcceleration=0; emergency=false; speedLock=false; targetSpeed=0; transitioning=false;
   trackDistance=Math.max(370,getTrainGeometry().centers[vehicles.length-1]+getTrainGeometry().lengths[vehicles.length-1]/2+24);
   document.getElementById('brake').value=0; updateTrain(); updateStatus();
   cancelAnimationFrame(animation); lastTime=0; animation=requestAnimationFrame(tick);
