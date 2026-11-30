@@ -94,6 +94,7 @@ box-shadow:inset 0 0 0 1px #fff9,inset 0 -1px 2px #49360899}
 <div class="choice-grid">
 <button class="choice selected" data-scenario="1">CENÁRIO 1<small>Primeiro trecho ferroviário</small></button>
 <button class="choice" data-scenario="2">CENÁRIO 2<small>Segundo trecho ferroviário</small></button>
+<button class="choice" data-scenario="3">CENÁRIO 3<small>Trecho florestal com curvas</small></button>
 </div>
 <h2 style="margin-top:22px">Tipo de viagem</h2>
 <div class="choice-grid">
@@ -110,9 +111,9 @@ box-shadow:inset 0 0 0 1px #fff9,inset 0 -1px 2px #49360899}
 <div id="mapFrame">
 <img id="mapImage" alt="Mapa original do cenário" draggable="false">
 <div id="transitionOverlay" class="hidden"><div class="loading-spinner"></div><span>CARREGANDO PRÓXIMO CENÁRIO...</span></div>
-<div id="train" aria-label="Composição com uma locomotiva e seis vagões">
+<div id="train" aria-label="Composição com uma locomotiva e cinco vagões">
 <div class="vehicle locomotive"></div>
-<div class="vehicle wagon"></div><div class="vehicle wagon"></div><div class="vehicle wagon"></div><div class="vehicle wagon"></div><div class="vehicle wagon"></div><div class="vehicle wagon"></div>
+<div class="vehicle wagon"></div><div class="vehicle wagon"></div><div class="vehicle wagon"></div><div class="vehicle wagon"></div><div class="vehicle wagon"></div>
 <div class="train-label">1 LOC + 6 VAG</div>
 </div>
 </div>
@@ -168,11 +169,14 @@ const trackSvg = document.createElementNS('http://www.w3.org/2000/svg','svg');
 const trackPath = document.createElementNS('http://www.w3.org/2000/svg','path');
 const completeTrackD = `M 0 122 H 795 C 889 122 946 200 946 287 V 702 C 946 810 891 862 784 862 H 632 C 515 862 452 793 452 690 V 560 C 452 432 375 367 263 367 C 145 367 56 437 56 549 V 1025 C 56 1140 150 1205 260 1205 H 795 C 889 1205 920 1250 920 1319 V 1448`;
 const stationTrackD = `M 0 122 H 795 C 889 122 946 200 946 287 V 702 C 946 810 891 862 784 862 H 632 C 515 862 452 793 452 690 V 560 C 452 432 375 367 263 367 C 145 367 56 437 56 549 V 1025 C 56 1140 150 1205 260 1205 H 795 C 889 1205 920 1250 920 1319 V 1336`;
+// Cenário 3: percurso principal desenhado sobre o trilho contínuo do novo mapa florestal.
+// Entrada pelo topo esquerdo, descida pelo eixo central, contorno inferior/direito e saída no topo direito.
+const scenario3TrackD = `M 0 55 H 218 C 274 55 303 91 303 148 V 1160 C 303 1223 344 1260 405 1260 H 758 C 834 1260 875 1220 875 1150 V 770 C 875 700 837 665 770 665 H 550 C 488 665 450 625 450 565 V 145 C 450 90 488 55 548 55 H 1086`;
 trackPath.setAttribute('d', completeTrackD);
 trackSvg.appendChild(trackPath);
 let trackLength = trackPath.getTotalLength();
 function configureTrack(){
-  trackPath.setAttribute('d', route === 'station' ? stationTrackD : completeTrackD);
+  trackPath.setAttribute('d', scenario === 3 ? scenario3TrackD : (route === 'station' ? stationTrackD : completeTrackD));
   trackLength = trackPath.getTotalLength();
 }
 const vehicles = Array.from(train.querySelectorAll('.vehicle'));
@@ -252,15 +256,15 @@ function updateStatus(){
 }
 function stop(){ speedLock = false; targetSpeed = 0; speed = 0; power = 0; direction = 'N'; brake = 100; emergency = true; document.getElementById('brake').value = 100; updateStatus(); }
 function transitionToNextScenario(){
-  if(transitioning || scenario !== 1 || route !== 'complete') return;
+  if(transitioning || scenario >= 3 || route !== 'complete') return;
   transitioning = true;
   speedLock = false; targetSpeed = 0;
   const overlay = document.getElementById('transitionOverlay');
   overlay.classList.remove('hidden');
   setTimeout(()=>{
-    scenario = 2;
-    document.getElementById('missionTitle').textContent = 'Cenário 2';
-    mapImage.src = './cenario-2.png';
+    scenario += 1;
+    document.getElementById('missionTitle').textContent = 'Cenário ' + scenario;
+    mapImage.src = './cenario-' + scenario + '.png';
     configureTrack();
     const geometry = getTrainGeometry();
     trackDistance = Math.max(370,geometry.centers[vehicles.length-1]+geometry.lengths[vehicles.length-1]/2+24);
@@ -303,7 +307,7 @@ function tick(time){
     const sign = direction === 'F' ? 1 : -1;
     trackDistance += sign * speed * 0.55 * dt;
     trackDistance = Math.max(0,Math.min(trackLength,trackDistance));
-    if(trackDistance===trackLength && sign>0 && scenario===1 && route==='complete'){
+    if(trackDistance===trackLength && sign>0 && scenario<3 && route==='complete'){
       transitionToNextScenario();
     } else if(trackDistance===0 || trackDistance===trackLength){
       speed=0;
