@@ -167,7 +167,7 @@ const speedLimits = [0,12,22,32,42,53,63,75,90];
 const trackSvg = document.createElementNS('http://www.w3.org/2000/svg','svg');
 const trackPath = document.createElementNS('http://www.w3.org/2000/svg','path');
 const completeTrackD = `M 0 122 H 795 C 889 122 946 200 946 287 V 702 C 946 810 891 862 784 862 H 632 C 515 862 452 793 452 690 V 560 C 452 432 375 367 263 367 C 145 367 56 437 56 549 V 1448`;
-const stationTrackD = `M 0 122 H 795 C 889 122 946 200 946 287 V 702 C 946 810 891 862 784 862 H 632 C 515 862 452 793 452 690 V 560 C 452 432 375 367 263 367 C 145 367 56 437 56 549 V 1025 C 56 1160 132 1235 272 1235 H 315 C 446 1235 482 1336 585 1336 H 920`;
+const stationTrackD = `M 0 122 H 795 C 889 122 946 200 946 287 V 702 C 946 810 891 862 784 862 H 632 C 515 862 452 793 452 690 V 560 C 452 432 375 367 263 367 C 145 367 56 437 56 549 V 1025 C 56 1140 70 1205 160 1205 H 795 C 889 1205 920 1250 920 1319 V 1336`;
 trackPath.setAttribute('d', completeTrackD);
 trackSvg.appendChild(trackPath);
 let trackLength = trackPath.getTotalLength();
