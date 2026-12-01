@@ -130,11 +130,13 @@ const trackPath = document.createElementNS('http://www.w3.org/2000/svg','path');
 const completeTrackD = `M 0 122 H 795 C 889 122 946 200 946 287 V 702 C 946 810 891 862 784 862 H 632 C 515 862 452 793 452 690 V 560 C 452 432 375 367 263 367 C 145 367 56 437 56 549 V 1025 C 56 1105 150 1170 260 1170 H 1086`;
 const stationTrackD = `M 0 122 H 795 C 889 122 946 200 946 287 V 702 C 946 810 891 862 784 862 H 632 C 515 862 452 793 452 690 V 560 C 452 432 375 367 263 367 C 145 367 56 437 56 549 V 1025 C 56 1140 150 1205 260 1205 H 795 C 889 1205 920 1250 920 1319 V 1336`;
 const scenario3TrackD = `M 0 55 H 218 C 274 55 303 91 303 148 V 1160 C 303 1223 344 1260 405 1260 H 758 C 834 1260 875 1220 875 1150 V 770 C 875 700 837 665 770 665 H 550 C 488 665 450 625 450 565 V 145 C 450 90 488 55 548 55 H 1086`;
+// No cenário 2 a mesma malha é percorrida no sentido inverso: entrada pela parte inferior e saída pela parte superior.
+const scenario2TrackD = `M 1086 1170 H 260 C 150 1170 56 1105 56 1025 V 549 C 56 437 145 367 263 367 C 375 367 452 432 452 560 V 690 C 452 793 515 862 632 862 H 784 C 891 862 946 810 946 702 V 287 C 946 200 889 122 795 122 H 0`;
 trackPath.setAttribute('d', completeTrackD);
 trackSvg.appendChild(trackPath);
 let trackLength = trackPath.getTotalLength();
 function configureTrack(){
-  trackPath.setAttribute('d', scenario === 3 ? scenario3TrackD : (route === 'station' ? stationTrackD : completeTrackD));
+  trackPath.setAttribute('d', scenario === 3 ? scenario3TrackD : (scenario === 2 ? scenario2TrackD : (route === 'station' ? stationTrackD : completeTrackD)));
   trackLength = trackPath.getTotalLength();
 }
 const vehicles = Array.from(train.querySelectorAll('.vehicle'));
@@ -230,8 +232,8 @@ function transitionToNextScenario(){
   document.getElementById('missionTitle').textContent = 'Cenário ' + scenario;
   mapImage.onload = () => {
     configureTrack();
-    // Reaparece no ponto inicial padrão do novo mapa, sem reaproveitar a distância anterior.
-    trackDistance = 370;
+    // Cenário 2 começa na parte inferior e segue para cima pelo sentido do novo traçado.
+    trackDistance = Math.min(370, Math.max(0, trackLength - 370));
     updateTrain();
     overlay.classList.add('hidden');
     transitioning = false;
@@ -262,8 +264,10 @@ function tick(time){
       const limit = speedLimits[power];
       // A força de tração cresce suavemente com a potência selecionada.
       // No nível 5, por exemplo, a aceleração estabiliza em cerca de 1,65 km/h por segundo.
-      const targetAcceleration = 0.25 + power * 0.28;
-      tractionAcceleration += (targetAcceleration - tractionAcceleration) * Math.min(1, dt * 0.75);
+      // Quanto maior a potência, maior a aceleração da locomotiva.
+      // A resposta continua progressiva, mas os níveis superiores ganham velocidade de forma claramente mais rápida.
+      const targetAcceleration = 0.45 + power * 0.42;
+      tractionAcceleration += (targetAcceleration - tractionAcceleration) * Math.min(1, dt * 0.8);
       if(speed < limit - 0.01) speed = Math.min(limit, speed + tractionAcceleration * dt);
       else if(speed > limit + 0.01) speed = Math.max(limit, speed - 0.12 * dt);
     } else {
@@ -276,12 +280,12 @@ function tick(time){
     const sign = direction === 'F' ? 1 : -1;
     trackDistance += sign * speed * 0.55 * dt;
     trackDistance = Math.max(0,trackDistance);
-    const geometry = getTrainGeometry();
-    const rearClearance = geometry.centers[vehicles.length-1] + geometry.lengths[vehicles.length-1]/2;
-    const wholeTrainPastEnd = trackDistance >= trackLength + rearClearance;
-    if(wholeTrainPastEnd && sign > 0 && scenario < 3 && route === 'complete'){
+    // A transição depende da locomotiva, não do último vagão.
+    // Assim que a frente da locomotiva alcança o fim do trilho do cenário 1, o cenário 2 é carregado.
+    const locomotiveReachedEnd = trackDistance >= trackLength - 1;
+    if(locomotiveReachedEnd && sign > 0 && scenario < 3 && route === 'complete'){
       transitionToNextScenario();
-    } else if(trackDistance === 0 || wholeTrainPastEnd){
+    } else if(trackDistance === 0){
       speed=0;
     }
     updateTrain();
