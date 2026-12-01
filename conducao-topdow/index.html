@@ -177,7 +177,18 @@ function updateTrain(){
     const p = visualPointAt(d);
     const before = visualPointAt(Math.max(0,d-5));
     const after = visualPointAt(Math.min(trackLength,d+5));
-    return {p,angle:Math.atan2(after.y-before.y,after.x-before.x)};
+    const angle = Math.atan2(after.y-before.y,after.x-before.x);
+    // Correção fina apenas na reta vertical da direita: a curva de entrada
+    // permanece intacta; deslocamos a composição 6 unidades para a direita
+    // somente depois de a locomotiva alcançar o trecho vertical.
+    const verticalStart = scenario === 2 ? 1170 : 1120;
+    const verticalEnd = scenario === 2 ? 330 : 280;
+    if (scenario !== 3 && route === 'complete' &&
+        p.x > 1000 && p.y <= verticalStart && p.y >= verticalEnd &&
+        Math.abs(Math.cos(angle)) < 0.15) {
+      p.x += 6;
+    }
+    return {p,angle};
   };
   const poses = vehicles.map((vehicle,index)=>{
     const {p,angle} = pointAt(trackDistance-centers[index]);
