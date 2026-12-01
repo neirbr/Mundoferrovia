@@ -186,9 +186,10 @@ function updateTrain(){
       const straightFade = Math.max(0,Math.min(1,(760-d)/90));
       const straightSmooth = straightFade*straightFade*(3-2*straightFade);
       offsetX += 6 * straightSmooth;
+      offsetY -= 1 * straightSmooth; // Sobe somente a composição 1 pixel na reta inicial.
 
-      // Na primeira curva, desloca a composição com mais força para o lado
-      // interno. Neste mapa, o lado interno corresponde à normal (dy, -dx).
+      // Corrige somente a posição visual da composição na primeira curva;
+      // o mapa estático e o traçado de referência permanecem intactos.
       const curveT = Math.max(0,Math.min(1,(d-760)/300));
       const curveBlend = Math.sin(Math.PI*curveT);
       if(curveBlend > 0){
@@ -198,8 +199,8 @@ function updateTrain(){
         const tangentLength = Math.hypot(dx,dy) || 1;
         const inwardX = dy/tangentLength;
         const inwardY = -dx/tangentLength;
-        offsetX += inwardX * 14 * curveBlend;
-        offsetY += inwardY * 14 * curveBlend;
+        offsetX += inwardX * 22 * curveBlend;
+        offsetY += inwardY * 22 * curveBlend;
       }
     }
     return {x:p.x+offsetX,y:p.y+offsetY};
