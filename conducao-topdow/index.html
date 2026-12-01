@@ -165,45 +165,12 @@ function getTrainGeometry(){
 }
 function updateTrain(){
   const {scale,lengths,centers} = getTrainGeometry();
-  // Correção visual aplicada somente à composição: o mapa e o traçado-base não mudam.
-  // No trecho inferior do cenário 1, a composição é acompanhada até o centro do trilho.
+  // A trajetória é a própria linha central da via. Não aplicamos mais
+  // deslocamentos artificiais em curvas ou retas.
   const visualPointAt = distance => {
     const d = Math.max(0,Math.min(trackLength,distance));
     const p = trackPath.getPointAtLength(d);
-    let offsetY = 0;
-    let offsetX = 0;
-    if(scenario === 1 && route === 'complete' && p.y > 1025){
-      const t = Math.max(0,Math.min(1,(p.y-1025)/(1170-1025)));
-      const smooth = t*t*(3-2*t);
-      // Mantém a reta exatamente onde está e acrescenta apenas um pequeno
-      // ajuste no arco inferior, onde a composição ainda fica ligeiramente acima.
-      const curveBump = 8 * Math.sin(Math.PI * t);
-      offsetY = 52*smooth + curveBump;
-    }
-    if(scenario === 2){
-      // Pequeno deslocamento para a direita na reta inicial do cenário 2,
-      // desaparecendo suavemente antes da primeira curva.
-      const straightFade = Math.max(0,Math.min(1,(760-d)/90));
-      const straightSmooth = straightFade*straightFade*(3-2*straightFade);
-      offsetX += 6 * straightSmooth;
-      offsetY -= 1 * straightSmooth; // Sobe somente a composição 1 pixel na reta inicial.
-
-      // Corrige somente a posição visual da composição na primeira curva;
-      // o mapa estático e o traçado de referência permanecem intactos.
-      const curveT = Math.max(0,Math.min(1,(d-760)/300));
-      const curveBlend = Math.sin(Math.PI*curveT);
-      if(curveBlend > 0){
-        const before = trackPath.getPointAtLength(Math.max(0,d-5));
-        const after = trackPath.getPointAtLength(Math.min(trackLength,d+5));
-        const dx = after.x-before.x, dy = after.y-before.y;
-        const tangentLength = Math.hypot(dx,dy) || 1;
-        const inwardX = dy/tangentLength;
-        const inwardY = -dx/tangentLength;
-        offsetX += inwardX * 22 * curveBlend;
-        offsetY += inwardY * 22 * curveBlend;
-      }
-    }
-    return {x:p.x+offsetX,y:p.y+offsetY};
+    return {x:p.x,y:p.y};
   };
   const pointAt = distance => {
     const d = Math.max(0,Math.min(trackLength,distance));
