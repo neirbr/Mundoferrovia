@@ -185,10 +185,10 @@ function updateTrain(){
       // desaparecendo suavemente antes da primeira curva.
       const straightFade = Math.max(0,Math.min(1,(760-d)/90));
       const straightSmooth = straightFade*straightFade*(3-2*straightFade);
-      offsetX += 5 * straightSmooth;
+      offsetX += 4 * straightSmooth;
 
-      // Na primeira curva, desloca a composição para o lado interno
-      // (normal à esquerda do sentido de percurso), sem alterar o trilho-base.
+      // Na primeira curva, desloca a composição com mais força para o lado
+      // interno. Neste mapa, o lado interno corresponde à normal (dy, -dx).
       const curveT = Math.max(0,Math.min(1,(d-760)/300));
       const curveBlend = Math.sin(Math.PI*curveT);
       if(curveBlend > 0){
@@ -196,10 +196,10 @@ function updateTrain(){
         const after = trackPath.getPointAtLength(Math.min(trackLength,d+5));
         const dx = after.x-before.x, dy = after.y-before.y;
         const tangentLength = Math.hypot(dx,dy) || 1;
-        const inwardX = -dy/tangentLength;
-        const inwardY = dx/tangentLength;
-        offsetX += inwardX * 6 * curveBlend;
-        offsetY += inwardY * 6 * curveBlend;
+        const inwardX = dy/tangentLength;
+        const inwardY = -dx/tangentLength;
+        offsetX += inwardX * 14 * curveBlend;
+        offsetY += inwardY * 14 * curveBlend;
       }
     }
     return {x:p.x+offsetX,y:p.y+offsetY};
