@@ -124,7 +124,7 @@ const status = document.getElementById('status');
 let scenario = 1, route = 'complete', direction = 'N', power = 0, brake = 0;
 let trackDistance = 370, speed = 0, lastTime = 0, animation = 0, emergency = false, speedLock = false, targetSpeed = 0, transitioning = false, tractionAcceleration = 0;
 const MAP_WIDTH = 1086, MAP_HEIGHT = 1448;
-const speedLimits = [0,12,22,32,42,53,63,75,90];
+const speedLimits = [0,15,25,35,50,65,80,100,120];
 const trackSvg = document.createElementNS('http://www.w3.org/2000/svg','svg');
 const trackPath = document.createElementNS('http://www.w3.org/2000/svg','path');
 const completeTrackD = `M 0 122 H 795 C 889 122 946 200 946 287 V 702 C 946 810 891 862 784 862 H 632 C 515 862 452 793 452 690 V 560 C 452 432 375 367 263 367 C 145 367 56 437 56 549 V 1025 C 56 1105 150 1170 260 1170 H 1086`;
@@ -286,11 +286,12 @@ function tick(time){
       speed = Math.max(0, speed - brakingForce * dt);
     } else if(direction !== 'N' && power > 0){
       const limit = speedLimits[power];
-      // A força de tração cresce suavemente com a potência selecionada.
-      // No nível 5, por exemplo, a aceleração estabiliza em cerca de 1,65 km/h por segundo.
-      // Quanto maior a potência, maior a aceleração da locomotiva.
-      // A resposta continua progressiva, mas os níveis superiores ganham velocidade de forma claramente mais rápida.
-      const targetAcceleration = 0.45 + power * 0.42;
+      // Resposta de aceleração por faixa: 1–3 moderada, 4–5 mediana e 6–8 rápida.
+      const targetAcceleration = power <= 3
+        ? 1.2 + power * 0.35
+        : power <= 5
+          ? 2.8 + (power - 4) * 0.6
+          : 4.2 + (power - 6) * 0.8;
       tractionAcceleration += (targetAcceleration - tractionAcceleration) * Math.min(1, dt * 0.8);
       if(speed < limit - 0.01) speed = Math.min(limit, speed + tractionAcceleration * dt);
       else if(speed > limit + 0.01) speed = Math.max(limit, speed - 0.12 * dt);
@@ -299,7 +300,7 @@ function tick(time){
       speed = Math.max(0, speed - 0.08 * dt);
     }
   }
-  speed = Math.max(0,Math.min(speed,90));
+  speed = Math.max(0,Math.min(speed,120));
   if(direction !== 'N' && speed > 0){
     const sign = direction === 'F' ? 1 : -1;
     trackDistance += sign * speed * 0.55 * dt;
