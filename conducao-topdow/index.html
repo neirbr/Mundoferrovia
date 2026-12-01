@@ -131,7 +131,7 @@ const completeTrackD = `M 0 122 H 795 C 889 122 946 200 946 287 V 702 C 946 810 
 const stationTrackD = `M 0 122 H 795 C 889 122 946 200 946 287 V 702 C 946 810 891 862 784 862 H 632 C 515 862 452 793 452 690 V 560 C 452 432 375 367 263 367 C 145 367 56 437 56 549 V 1025 C 56 1140 150 1205 260 1205 H 795 C 889 1205 920 1250 920 1319 V 1336`;
 const scenario3TrackD = `M 0 55 H 218 C 274 55 303 91 303 148 V 1160 C 303 1223 344 1260 405 1260 H 758 C 834 1260 875 1220 875 1150 V 770 C 875 700 837 665 770 665 H 550 C 488 665 450 625 450 565 V 145 C 450 90 488 55 548 55 H 1086`;
 // No cenário 2 a mesma malha é percorrida no sentido inverso: entrada pela parte inferior e saída pela parte superior.
-const scenario2TrackD = `M 1086 1170 H 260 C 150 1170 56 1105 56 1025 V 549 C 56 437 145 367 263 367 C 375 367 452 432 452 560 V 690 C 452 793 515 862 632 862 H 784 C 891 862 946 810 946 702 V 287 C 946 200 889 122 795 122 H 0`;
+const scenario2TrackD = `M 0 1380 H 850 C 980 1380 1050 1320 1050 1220 V 650 C 1050 520 990 420 870 420 H 650 C 580 420 550 470 550 550 V 820 C 550 900 500 950 420 950 H 250 C 140 950 60 900 60 800 V 150 C 60 60 110 25 200 25 H 1086`;
 trackPath.setAttribute('d', completeTrackD);
 trackSvg.appendChild(trackPath);
 let trackLength = trackPath.getTotalLength();
@@ -233,7 +233,7 @@ function transitionToNextScenario(){
   mapImage.onload = () => {
     configureTrack();
     // Cenário 2 começa na parte inferior e segue para cima pelo sentido do novo traçado.
-    trackDistance = Math.min(370, Math.max(0, trackLength - 370));
+    trackDistance = 370; // A composição entra pela parte inferior esquerda e segue para a direita no cenário 2.
     updateTrain();
     overlay.classList.add('hidden');
     transitioning = false;
