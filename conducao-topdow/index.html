@@ -30,10 +30,10 @@ h1,h2{color:var(--gold);text-align:center;margin:8px 0 12px}
 #mapImage{display:block;width:100%;height:auto;min-height:320px;object-fit:contain}
 #train{position:absolute;inset:0;width:100%;height:100%;z-index:3;pointer-events:none;filter:drop-shadow(0 2px 3px #000b)}
 .vehicle{position:absolute;left:0;top:0;transform-origin:center;box-sizing:border-box;isolation:isolate;filter:drop-shadow(0 2px 2px #07131dcc)}
-.wagon{width:25px;height:8px;border:1px solid #344750;border-radius:5px;background:linear-gradient(90deg,#263a43 0 3%,transparent 3% 97%,#263a43 97%),linear-gradient(180deg,#253b48 0 13%,#8da2aa 14%,#e8eeee 23%,#d4dfe2 50%,#eef2f2 77%,#82969e 86%,#253b48 87% 100%);box-shadow:inset 0 0 0 1px #ffffffa0,inset 0 -2px 3px #263b4666}
+.wagon{width:27px;height:9px;border:1px solid #344750;border-radius:5px;background:linear-gradient(90deg,#263a43 0 3%,transparent 3% 97%,#263a43 97%),linear-gradient(180deg,#253b48 0 13%,#8da2aa 14%,#e8eeee 23%,#d4dfe2 50%,#eef2f2 77%,#82969e 86%,#253b48 87% 100%);box-shadow:inset 0 0 0 1px #ffffffa0,inset 0 -2px 3px #263b4666}
 .wagon:before{content:"";position:absolute;left:4px;right:4px;top:1px;bottom:1px;border-radius:2px;border:1px solid #52656d;background:repeating-linear-gradient(90deg,#173b50 0 4px,#75a6b8 4px 5px,#c4d9df 5px 6px,#173b50 6px 8px),linear-gradient(180deg,#d9e2e4,#9aabb0);box-shadow:0 0 0 1px #ffffff9c,inset 0 0 3px #071c2a}
 .wagon:after{content:"";position:absolute;left:2px;right:2px;top:1px;bottom:1px;border-top:1px solid #fff9;border-bottom:1px solid #172b35;box-shadow:inset 0 0 0 1px #ffffff24,p inset 0 0 0 0 transparent}
-.locomotive{width:30px;height:10px;border:1px solid #172f40;border-radius:3px 6px 6px 3px;background:linear-gradient(90deg,#142d3c 0 3%,#f5d34a 3% 5%,transparent 5% 94%,#243d4a 94% 100%),linear-gradient(180deg,#263d49 0 9%,#f2c32d 10% 17%,#dba51a 18% 24%,#f7d34a 25% 74%,#dba51a 75% 82%,#f2c32d 83% 90%,#263d49 91% 100%);box-shadow:inset 0 0 0 1px #fff9,inset 0 -2px 2px #49360899}
+.locomotive{width:32px;height:11px;border:1px solid #172f40;border-radius:3px 6px 6px 3px;background:linear-gradient(90deg,#142d3c 0 3%,#f5d34a 3% 5%,transparent 5% 94%,#243d4a 94% 100%),linear-gradient(180deg,#263d49 0 9%,#f2c32d 10% 17%,#dba51a 18% 24%,#f7d34a 25% 74%,#dba51a 75% 82%,#f2c32d 83% 90%,#263d49 91% 100%);box-shadow:inset 0 0 0 1px #fff9,inset 0 -2px 2px #49360899}
 .locomotive:before{content:"";position:absolute;left:2px;top:1px;width:8px;height:6px;border:1px solid #102c40;border-radius:2px;background:linear-gradient(90deg,#102b40 0 14%,#7fc5df 16% 42%,#183f59 44% 56%,#7fc5df 58% 84%,#102b40 86%),linear-gradient(180deg,#b9e9f5,#245b78);box-shadow:inset 0 0 2px #e6fbff,0 0 0 1px #f8d64a}
 .locomotive:after{content:"";position:absolute;left:12px;right:3px;top:1px;bottom:1px;border:1px solid #9a6b12;border-radius:1px;background:radial-gradient(circle at 25% 50%,#182f3c 0 1px,#9aa9aa 1.2px,#3a515b 1.7px,transparent 2px),radial-gradient(circle at 72% 50%,#182f3c 0 1px,#9aa9aa 1.2px,#3a515b 1.7px,transparent 2px),repeating-linear-gradient(90deg,transparent 0 2px,#8b6415 2px 2.7px,transparent 2.7px 4px),linear-gradient(180deg,#dca51b 0%,#f7d64a 24%,#e8b51e 50%,#f7d64a 76%,#c88d13 100%);box-shadow:inset 0 0 0 1px #fff9,inset 0 -1px 2px #49360899}
 .coupler{position:absolute;left:0;top:0;width:6px;height:2px;border:1px solid #aab6ba;border-radius:2px;background:linear-gradient(180deg,#f1f4f4,#53636a 55%,#202e34);transform-origin:center;z-index:2;box-shadow:0 1px 1px #000b}
@@ -157,7 +157,7 @@ document.querySelectorAll('[data-route]').forEach(button => button.addEventListe
 function getTrainGeometry(){
   const frame = document.getElementById('mapFrame');
   const scale = MAP_WIDTH / Math.max(1, frame.clientWidth);
-  const lengths = vehicles.map(vehicle => (vehicle.classList.contains('locomotive') ? 30 : 25) * scale);
+  const lengths = vehicles.map(vehicle => (vehicle.classList.contains('locomotive') ? 32 : 27) * scale);
   const clearance = 0 * scale;
   const centers = [0];
   for(let i=1;i<vehicles.length;i++) centers[i] = centers[i-1] + lengths[i-1]/2 + lengths[i]/2 + clearance;
@@ -185,7 +185,7 @@ function updateTrain(){
       // desaparecendo suavemente antes da primeira curva.
       const straightFade = Math.max(0,Math.min(1,(760-d)/90));
       const straightSmooth = straightFade*straightFade*(3-2*straightFade);
-      offsetX += 4 * straightSmooth;
+      offsetX += 6 * straightSmooth;
 
       // Na primeira curva, desloca a composição com mais força para o lado
       // interno. Neste mapa, o lado interno corresponde à normal (dy, -dx).
