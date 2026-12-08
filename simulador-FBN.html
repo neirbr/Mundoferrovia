@@ -39,7 +39,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
 <main>
   <div id="mapWrap">
     <img id="map" src="assets/fbn/cenarios/cenario1.jpg" alt="Cenário ferroviário 1">
-    <canvas id="overlay" width="1024" height="1536"></canvas>
+    <canvas id="overlay" width="843" height="1536"></canvas>
   </div>
   <section class="panel readouts">
     <div class="readout"><small>VELOCIDADE</small><strong id="speed">0</strong><small>km/h</small></div>
@@ -77,8 +77,16 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
  const speedEl=document.getElementById('speed'),powerEl=document.getElementById('power');
  const throttle=document.getElementById('throttle'),brake=document.getElementById('brake');
  const msg=document.getElementById('message'),status=document.getElementById('status');
- // Linha central aproximada do trilho contínuo, traçada de baixo para cima.
- const route=[{x:430,y:1536},{x:449,y:1400},{x:470,y:1260},{x:492,y:1120},{x:515,y:980},{x:538,y:840},{x:560,y:700},{x:584,y:560},{x:607,y:420},{x:630,y:280},{x:650,y:150},{x:670,y:0}];
+ // Centro do trilho contínuo da imagem original (coordenadas nativas 843 x 1536).
+ // O trilho interrompido à esquerda não participa deste percurso.
+ const route=[
+   {x:360,y:1536},{x:374,y:1450},{x:386,y:1400},{x:399,y:1330},
+   {x:408,y:1260},{x:417,y:1190},{x:426,y:1120},{x:434,y:1050},
+   {x:442,y:980},{x:450,y:910},{x:459,y:840},{x:468,y:770},
+   {x:477,y:700},{x:486,y:630},{x:496,y:560},{x:507,y:490},
+   {x:518,y:420},{x:528,y:350},{x:537,y:280},{x:544,y:210},
+   {x:548,y:140},{x:550,y:70},{x:550,y:0}
+ ];
  let segments=[],total=0;
  for(let i=0;i<route.length-1;i++){const a=route[i],b=route[i+1],len=Math.hypot(b.x-a.x,b.y-a.y);segments.push({a,b,len,start:total});total+=len;}
  const pointAt=d=>{
@@ -109,8 +117,8 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
    ctx.restore();
  }
  function render(){
-   ctx.clearRect(0,0,1024,1536);
-   // Sinal fixo ao lado do trilho contínuo, próximo ao ponto indicado na referência.
+   ctx.clearRect(0,0,843,1536);
+   // Sinal ao lado do trilho contínuo, na região indicada na imagem de referência.
    const sp=pointAt(signalDistance);
    ctx.save();ctx.strokeStyle='#222';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(sp.x+34,sp.y-12);ctx.lineTo(sp.x+34,sp.y+42);ctx.stroke();
    ctx.fillStyle='#242b30';ctx.fillRect(sp.x+23,sp.y-20,22,30);
