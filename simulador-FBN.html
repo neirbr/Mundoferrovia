@@ -21,17 +21,22 @@ main{max-width:760px;margin:auto;padding:10px}
 .readout{background:#0d293b;border-radius:8px;padding:8px;text-align:center}
 .readout small{display:block;color:#b8cbd7;font-size:11px}
 .readout strong{font-size:20px;color:#fff}
-.controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}
-button{border:0;border-radius:9px;padding:13px 8px;font-size:15px;font-weight:700;color:white;background:#245d7c;touch-action: manipulation}
+.control-strip{display:grid;grid-template-columns:1fr 1fr 1.65fr;align-items:stretch;background:#062b48;border:1px solid #214d68;padding:8px 4px;margin-top:10px;min-width:0}
+.control-group{min-width:0;display:flex;flex-direction:column;align-items:center;padding:0 6px;border-right:3px solid #e9b323}
+.control-group:last-child{border-right:0}
+.control-title{font-weight:800;font-size:clamp(10px,2.7vw,16px);margin:3px 0 8px;text-align:center;white-space:nowrap}
+.direction-stack,.power-stack{display:flex;flex-direction:column;align-items:center;gap:3px}
+.ctrl-arrow{width:42px;height:28px;padding:0;background:transparent;color:#f0b323;font-size:26px;line-height:24px;border-radius:4px}
+.ctrl-value{width:40px;height:40px;border:2px solid #e9b323;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:19px;background:#092b43}
+button{border:0;border-radius:9px;padding:9px 8px;font-size:14px;font-weight:700;color:white;background:#245d7c;touch-action:manipulation}
 button:active,button.active{background:#b17b08;outline:2px solid #ffe08a}
-button:disabled{opacity:.45}
-.control-title{font-weight:700;font-size:13px;margin-bottom:8px}
-.range-row{display:flex;align-items:center;gap:10px}
-input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:pan-y}
-.scale{display:flex;justify-content:space-between;font-size:11px;color:#c2d2dc}
+.brake-track{width:100%;display:flex;align-items:center;gap:5px;margin-top:24px}
+input[type=range]{width:100%;min-width:0;accent-color:var(--gold);height:34px;touch-action:pan-y}
+.scale{display:flex;justify-content:space-between;font-size:10px;color:#c2d2dc;width:100%;gap:4px}
 #message{font-size:13px;line-height:1.4;color:#ffe08a;min-height:18px;margin-top:8px}
 .note{font-size:11px;color:#b7c8d2;line-height:1.4;margin-top:8px}
-@media(min-width:600px){main{padding:16px}.controls{grid-template-columns:repeat(2,1fr)}}
+@media(min-width:600px){main{padding:16px}.control-strip{grid-template-columns:150px 150px 1fr;padding:10px}.ctrl-arrow{height:32px}}
+@media(max-width:360px){.control-group{padding:0 3px}.ctrl-arrow{width:34px}.ctrl-value{width:34px;height:34px}.brake-track{margin-top:22px}}
 </style>
 </head>
 <body>
@@ -46,25 +51,30 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
     <div class="readout"><small>ACELERAÇÃO</small><strong id="power">0</strong><small>de 3</small></div>
     <div class="readout"><small>SINAL</small><strong style="color:#ff5555">●</strong><small>Vermelho</small></div>
   </section>
-  <section class="panel">
-    <div class="control-title">DIREÇÃO</div>
-    <div class="controls">
-      <button id="forward" type="button">↑ FRENTE</button>
-      <button id="reverse" type="button">↓ RÉ</button>
+  <section class="control-strip" aria-label="Controles do trem">
+    <div class="control-group">
+      <div class="control-title">DIREÇÃO</div>
+      <div class="direction-stack">
+        <button class="ctrl-arrow" id="forward" type="button" aria-label="Frente">▲</button>
+        <div class="ctrl-value" id="directionValue">N</div>
+        <button class="ctrl-arrow" id="reverse" type="button" aria-label="Ré">▼</button>
+      </div>
     </div>
-    <div class="note">Selecione a direção e ajuste a aceleração. A composição parte da parte inferior e segue pelo trilho contínuo.</div>
+    <div class="control-group">
+      <div class="control-title">POTÊNCIA</div>
+      <div class="power-stack">
+        <button class="ctrl-arrow" id="powerUp" type="button" aria-label="Aumentar potência">▲</button>
+        <div class="ctrl-value" id="power">0</div>
+        <button class="ctrl-arrow" id="powerDown" type="button" aria-label="Diminuir potência">▼</button>
+      </div>
+    </div>
+    <div class="control-group">
+      <div class="control-title">FREIO</div>
+      <div class="brake-track"><input id="brake" type="range" min="0" max="100" value="0" aria-label="Força do freio"></div>
+      <div class="scale"><span>0%</span><span id="brakeValue">0%</span><span>100%</span></div>
+    </div>
   </section>
-  <section class="panel">
-    <div class="control-title">PONTO DE ACELERAÇÃO</div>
-    <div class="range-row"><input id="throttle" type="range" min="0" max="3" step="1" value="0" aria-label="Ponto de aceleração"></div>
-    <div class="scale"><span>0 · Neutro</span><span>1 · 15 km/h</span><span>2 · 30 km/h</span><span>3 · 45 km/h</span></div>
-  </section>
-  <section class="panel">
-    <div class="control-title">FREIO — deslize para a direita para aumentar a força</div>
-    <div class="range-row"><span>0%</span><input id="brake" type="range" min="0" max="100" value="0" aria-label="Força do freio"><span id="brakeValue">0%</span></div>
-    <div class="scale"><span>Menor frenagem</span><span>Maior frenagem</span></div>
-    <div id="message">Aguarde. Sinal à frente fechado.</div>
-  </section>
+  <div id="message">Direção neutra. Selecione frente ou ré para movimentar.</div>
   <section class="panel">
     <button id="reset" type="button" style="width:100%;background:#526675">REINICIAR TESTE</button>
     <div class="note">Protótipo inicial: locomotiva + 6 vagões. O sinal vermelho bloqueia a passagem; a composição deve parar antes dele.</div>
@@ -75,7 +85,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
  const canvas=document.getElementById('overlay'),ctx=canvas.getContext('2d');
  const img=document.getElementById('map');
  const speedEl=document.getElementById('speed'),powerEl=document.getElementById('power');
- const throttle=document.getElementById('throttle'),brake=document.getElementById('brake');
+ const brake=document.getElementById('brake');
  const msg=document.getElementById('message'),status=document.getElementById('status');
  // Centro do trilho contínuo da imagem original (coordenadas nativas 843 x 1536).
  // O trilho interrompido à esquerda não participa deste percurso.
@@ -97,7 +107,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
    return {x:seg.a.x+(seg.b.x-seg.a.x)*t,y:seg.a.y+(seg.b.y-seg.a.y)*t,angle:Math.atan2(seg.b.y-seg.a.y,seg.b.x-seg.a.x)};
  };
  const signalDistance=total-100;
- let lead=300,speed=0,direction=1,last=0,raf=0;
+ let lead=300,speed=0,direction=0,power=0,last=0,raf=0;
  const carSpacing=47;
  function drawVehicle(d,isLoco){
    const p=pointAt(d);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle+Math.PI/2);
@@ -130,13 +140,14 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
  }
  function updateUI(){
    speedEl.textContent=String(Math.round(speed));
-   powerEl.textContent=throttle.value;
+   powerEl.textContent=String(power);
    document.getElementById('brakeValue').textContent=brake.value+'%';
-   status.textContent=lead>=signalDistance-35?'SINAL VERMELHO':'SINAL VERMELHO';
+   status.textContent='SINAL VERMELHO';
+   document.getElementById('directionValue').textContent=direction===1?'F':direction===-1?'R':'N';
  }
  function frame(t){
    const dt=Math.min(.05,(t-last)/1000||0);last=t;
-   const max=[0,15,30,45][Number(throttle.value)];
+   const max=[0,15,30,45][power];
    const brakeForce=Number(brake.value)/100;
    if(brakeForce>0)speed=Math.max(0,speed-(7+brakeForce*34)*dt);
    else if(direction!==0&&max>0)speed=Math.min(max,speed+7*dt);
@@ -150,11 +161,12 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
    lead=next;
    render();updateUI();raf=requestAnimationFrame(frame);
  }
- document.getElementById('forward').addEventListener('click',()=>{direction=1;document.getElementById('forward').classList.add('active');document.getElementById('reverse').classList.remove('active');msg.textContent='Direção selecionada: frente.';});
- document.getElementById('reverse').addEventListener('click',()=>{direction=-1;document.getElementById('reverse').classList.add('active');document.getElementById('forward').classList.remove('active');msg.textContent='Direção selecionada: ré.';});
- throttle.addEventListener('input',()=>{powerEl.textContent=throttle.value;});
+ document.getElementById('forward').addEventListener('click',()=>{direction=1;msg.textContent='Direção selecionada: frente.';});
+ document.getElementById('reverse').addEventListener('click',()=>{direction=-1;msg.textContent='Direção selecionada: ré.';});
+ document.getElementById('powerUp').addEventListener('click',()=>{power=Math.min(3,power+1);powerEl.textContent=String(power);});
+ document.getElementById('powerDown').addEventListener('click',()=>{power=Math.max(0,power-1);powerEl.textContent=String(power);});
  brake.addEventListener('input',()=>{document.getElementById('brakeValue').textContent=brake.value+'%';});
- document.getElementById('reset').addEventListener('click',()=>{lead=300;speed=0;direction=1;throttle.value=0;brake.value=0;document.getElementById('forward').classList.remove('active');document.getElementById('reverse').classList.remove('active');msg.textContent='Teste reiniciado. Sinal à frente fechado.';});
+ document.getElementById('reset').addEventListener('click',()=>{lead=300;speed=0;direction=0;power=0;brake.value=0;powerEl.textContent='0';document.getElementById('directionValue').textContent='N';msg.textContent='Teste reiniciado. Direção neutra.';});
  img.addEventListener('error',()=>{msg.textContent='Não foi possível carregar assets/fbn/cenarios/cenario1.jpg. Confira o nome do arquivo no GitHub.';});
  img.addEventListener('load',()=>{render();});
  render();raf=requestAnimationFrame(frame);
