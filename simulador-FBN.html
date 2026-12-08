@@ -44,7 +44,7 @@ input[type=range]{width:100%;min-width:0;accent-color:var(--gold);height:34px;to
 <main>
   <div id="mapWrap">
     <img id="map" src="assets/fbn/cenarios/cenario1.jpg" alt="Cenário ferroviário 1">
-    <canvas id="overlay" width="843" height="1536"></canvas>
+    <canvas id="overlay" width="1024" height="1536"></canvas>
   </div>
   <section class="panel readouts">
     <div class="readout"><small>VELOCIDADE</small><strong id="speed">0</strong><small>km/h</small></div>
@@ -87,19 +87,18 @@ input[type=range]{width:100%;min-width:0;accent-color:var(--gold);height:34px;to
  const speedEl=document.getElementById('speed'),powerEl=document.getElementById('power');
  const brake=document.getElementById('brake');
  const msg=document.getElementById('message'),status=document.getElementById('status');
- // Centro do trilho contínuo da imagem original (coordenadas nativas 843 x 1536).
+ // Centro do trilho contínuo da imagem original (coordenadas nativas 1024 x 1536).
  // O trilho interrompido à esquerda não participa deste percurso.
- // Centro da via contínua, medido visualmente sobre a imagem original 843 x 1536.
+ // Centro da via contínua, medido visualmente sobre a imagem original 1024 x 1536.
  // Pontos mais próximos entre si e curva suavizada para evitar que os vagões "cortem" as tangentes.
  const anchors=[
-   {x:376,y:1536},{x:382,y:1490},{x:389,y:1450},{x:397,y:1400},
-   {x:404,y:1350},{x:411,y:1300},{x:418,y:1250},{x:425,y:1200},
-   {x:432,y:1150},{x:438,y:1100},{x:444,y:1050},{x:450,y:1000},
-   {x:456,y:950},{x:462,y:900},{x:468,y:850},{x:474,y:800},
-   {x:480,y:750},{x:486,y:700},{x:491,y:650},{x:497,y:600},
-   {x:502,y:550},{x:507,y:500},{x:511,y:450},{x:515,y:400},
-   {x:519,y:350},{x:522,y:300},{x:525,y:250},{x:528,y:200},
-   {x:530,y:150},{x:532,y:100},{x:533,y:50},{x:534,y:0}
+   {x:490,y:1536},{x:497,y:1480},{x:505,y:1420},{x:514,y:1360},
+   {x:523,y:1300},{x:532,y:1240},{x:541,y:1180},{x:550,y:1120},
+   {x:559,y:1060},{x:568,y:1000},{x:577,y:940},{x:586,y:880},
+   {x:595,y:820},{x:604,y:760},{x:613,y:700},{x:622,y:640},
+   {x:631,y:580},{x:639,y:520},{x:646,y:460},{x:652,y:400},
+   {x:658,y:340},{x:663,y:280},{x:668,y:220},{x:672,y:160},
+   {x:675,y:100},{x:677,y:50},{x:679,y:0}
  ];
  const route=[];
  for(let i=0;i<anchors.length-1;i++){
@@ -144,7 +143,7 @@ input[type=range]{width:100%;min-width:0;accent-color:var(--gold);height:34px;to
    ctx.restore();
  }
  function render(){
-   ctx.clearRect(0,0,843,1536);
+   ctx.clearRect(0,0,1024,1536);
    // Sinal ao lado do trilho contínuo, na região indicada na imagem de referência.
    const sp=pointAt(signalDistance);
    ctx.save();ctx.strokeStyle='#222';ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(sp.x+34,sp.y-12);ctx.lineTo(sp.x+34,sp.y+42);ctx.stroke();
