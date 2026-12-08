@@ -89,7 +89,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
    return {x:seg.a.x+(seg.b.x-seg.a.x)*t,y:seg.a.y+(seg.b.y-seg.a.y)*t,angle:Math.atan2(seg.b.y-seg.a.y,seg.b.x-seg.a.x)};
  };
  const signalDistance=total-100;
- let lead=260,speed=0,direction=1,last=0,raf=0;
+ let lead=300,speed=0,direction=1,last=0,raf=0;
  const carSpacing=47;
  function drawVehicle(d,isLoco){
    const p=pointAt(d);ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.angle+Math.PI/2);
@@ -146,7 +146,7 @@ input[type=range]{width:100%;accent-color:var(--gold);height:30px;touch-action:p
  document.getElementById('reverse').addEventListener('click',()=>{direction=-1;document.getElementById('reverse').classList.add('active');document.getElementById('forward').classList.remove('active');msg.textContent='Direção selecionada: ré.';});
  throttle.addEventListener('input',()=>{powerEl.textContent=throttle.value;});
  brake.addEventListener('input',()=>{document.getElementById('brakeValue').textContent=brake.value+'%';});
- document.getElementById('reset').addEventListener('click',()=>{lead=260;speed=0;direction=1;throttle.value=0;brake.value=0;document.getElementById('forward').classList.remove('active');document.getElementById('reverse').classList.remove('active');msg.textContent='Teste reiniciado. Sinal à frente fechado.';});
+ document.getElementById('reset').addEventListener('click',()=>{lead=300;speed=0;direction=1;throttle.value=0;brake.value=0;document.getElementById('forward').classList.remove('active');document.getElementById('reverse').classList.remove('active');msg.textContent='Teste reiniciado. Sinal à frente fechado.';});
  img.addEventListener('error',()=>{msg.textContent='Não foi possível carregar assets/fbn/cenarios/cenario1.jpg. Confira o nome do arquivo no GitHub.';});
  img.addEventListener('load',()=>{render();});
  render();raf=requestAnimationFrame(frame);
