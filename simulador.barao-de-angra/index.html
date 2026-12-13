@@ -35,6 +35,34 @@ button:active{transform:scale(.97)}button:disabled{opacity:.35}
 #loading{position:fixed;inset:0;background:#071724f5;display:none;z-index:10;align-items:center;justify-content:center;flex-direction:column;gap:12px;font-weight:bold}
 .spinner{width:34px;height:34px;border:4px solid #516b7b;border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite}@keyframes spin{to{transform:rotate(360deg)}}
 @media(max-width:560px){main{padding:7px}.controls{grid-template-columns:1fr 1fr 1.15fr;gap:3px}.control{padding:0 4px}.control h2{font-size:11px}.arrow{width:42px}.panel{padding:9px}button{font-size:12px;padding:7px 8px}.value{font-size:21px}.bottom{grid-template-columns:1fr 1fr}}
+
+/* Layout compacto: cenário em destaque e comandos em uma faixa horizontal */
+body{height:100dvh;overflow:hidden;display:flex;flex-direction:column}
+header{flex:0 0 auto;padding:6px 10px;min-height:38px;border-bottom-width:1px}
+h1{font-size:14px}header small{font-size:9px;margin-top:1px}
+main{width:100%;max-width:1100px;flex:1;min-height:0;padding:4px 5px 5px;gap:4px;display:flex;flex-direction:column}
+.scene-shell{flex:1;min-height:0;border-radius:5px;display:flex;align-items:center;justify-content:center}
+#world{width:100%;height:100%;object-fit:contain}
+#status{font-size:10px;padding:4px 6px;left:5px;top:5px;line-height:1.35}
+#signalLamp{width:11px;height:11px}
+.panel{padding:5px 6px;border-radius:5px}
+.panel h2{font-size:9px;margin:0 0 3px;letter-spacing:.03em}
+.controls{display:grid;grid-template-columns:.92fr .92fr 1.35fr 42px;gap:4px;align-items:center}
+.control{padding:0 4px;border-right:1px solid #345064}
+.value{font-size:17px;margin:1px 0 2px}
+button{min-height:30px;padding:3px 7px;border-radius:6px;font-size:12px}
+.arrowrow{gap:4px}.arrow{width:34px;min-height:29px;font-size:16px}
+.brake-wrap{gap:4px}.brake-wrap input{min-width:0;height:20px}
+#brakeVal{font-size:10px;min-width:20px}
+.hint{display:none}
+#emergency{display:block;width:34px;height:34px;min-height:34px;border-radius:50%;font-size:19px;padding:0}
+.emergency-row{display:contents}
+.bottom{display:flex;justify-content:center;gap:4px;padding:0;border:0;background:transparent}
+.bottom>div{display:none}
+#lowSpeed{min-height:25px;font-size:10px;padding:2px 8px;background:#12634b}
+#loading{z-index:10}
+@media(min-width:700px){main{padding:6px;gap:5px}.controls{grid-template-columns:1fr 1fr 1.5fr 48px}.arrow{width:42px}.value{font-size:19px}}
+@media(max-width:380px){header strong{display:none}.controls{grid-template-columns:.85fr .85fr 1.25fr 34px;gap:2px}.control{padding:0 2px}.control h2{font-size:8px}.arrow{width:29px;min-height:27px}.value{font-size:15px}button{padding:2px 5px}#emergency{width:30px;height:30px;min-height:30px}}
 </style>
 </head>
 <body>
@@ -47,18 +75,14 @@ button:active{transform:scale(.97)}button:disabled{opacity:.35}
 <div id="toast"></div>
 </section>
 <section class="panel">
-<h2>CONTROLES DE CONDUÇÃO</h2>
 <div class="controls">
-<div class="control"><h2>DIREÇÃO</h2><div class="value" id="directionValue">N</div><div class="arrowrow"><button class="arrow" id="dirUp" aria-label="Selecionar frente">▲</button><button class="arrow" id="dirDown" aria-label="Neutro ou ré">▼</button></div><p class="hint">▲ Frente<br>▼ Neutro e depois ré</p></div>
-<div class="control"><h2>POTÊNCIA</h2><div class="value" id="powerValue">0</div><div class="arrowrow"><button class="arrow" id="powerUp">▲</button><button class="arrow" id="powerDown">▼</button></div><p class="hint">0 a 8 pontos</p></div>
-<div class="control"><h2>FREIO</h2><div class="value" id="brakeRead">0%</div><div class="brake-wrap"><input id="brake" type="range" min="0" max="100" value="0" aria-label="Freio"><span id="brakeVal">0</span></div><p class="hint">Arraste para aplicar ou aliviar.</p></div>
+<div class="control"><h2>DIREÇÃO</h2><div class="arrowrow"><button class="arrow" id="dirUp" aria-label="Selecionar frente">▲</button><strong class="value" id="directionValue">N</strong><button class="arrow" id="dirDown" aria-label="Neutro ou ré">▼</button></div></div>
+<div class="control"><h2>POTÊNCIA</h2><div class="arrowrow"><button class="arrow" id="powerUp">▲</button><strong class="value" id="powerValue">0</strong><button class="arrow" id="powerDown">▼</button></div></div>
+<div class="control"><h2>FREIO</h2><div class="brake-wrap"><input id="brake" type="range" min="0" max="100" value="0" aria-label="Freio"><span id="brakeVal">0</span><strong id="brakeRead" class="value">0%</strong></div></div>
+<button id="emergency" aria-label="Freio de emergência" title="Freio de emergência">!</button>
 </div>
 </section>
-<section class="panel bottom">
-<div><h2>CONTROLE DE BAIXA VELOCIDADE</h2><button id="lowSpeed">TRAVAR VELOCIDADE</button><p class="hint" id="lowHint">Disponível a partir de 4 km/h.</p></div>
-<div class="emergency-row"><div><h2>FREIO DE EMERGÊNCIA</h2><p class="hint">Parada gradual com bloqueio dos comandos.</p></div><button id="emergency" aria-label="Freio de emergência">!</button></div>
-</section>
-<p class="hint">Protótipo inicial: os quatro mapas serão usados como imagens de fundo originais. A lógica completa de manobras, pesagem, carga, descarga e AMVs será adicionada por etapas.</p>
+<section class="bottom"><button id="lowSpeed">CONTROLE DE BAIXA VELOCIDADE</button><span id="lowHint" class="hint">Disponível a partir de 4 km/h.</span></section>
 </main>
 <div id="loading"><div class="spinner"></div>CARREGANDO CENÁRIO...</div>
 <script>
