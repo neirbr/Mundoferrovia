@@ -98,11 +98,64 @@ const $=id=>document.getElementById(id);
 function makePath(){points=path.map(([x,y])=>({x:x*canvas.width,y:y*canvas.height}));segments=[];pathLength=0;for(let i=1;i<points.length;i++){let a=points[i-1],b=points[i],len=Math.hypot(b.x-a.x,b.y-a.y);segments.push({a,b,len,start:pathLength});pathLength+=len;}}
 function at(s){s=Math.max(0,Math.min(pathLength,s));let seg=segments.find(v=>s<=v.start+v.len)||segments[segments.length-1];let t=seg.len?(s-seg.start)/seg.len:0;return{x:seg.a.x+(seg.b.x-seg.a.x)*t,y:seg.a.y+(seg.b.y-seg.a.y)*t,angle:Math.atan2(seg.b.y-seg.a.y,seg.b.x-seg.a.x)}}
 function loadScene(n){scene=n;mapReady=false;$('loading').style.display='flex';mapImg=new Image();mapImg.onload=()=>{canvas.width=mapImg.naturalWidth;canvas.height=mapImg.naturalHeight;makePath();mapReady=true;$('loading').style.display='none';draw();};mapImg.onerror=()=>{$('loading').style.display='none';ctx.fillStyle='#274b35';ctx.fillRect(0,0,canvas.width,canvas.height);ctx.fillStyle='white';ctx.fillText('Não foi possível carregar '+sceneFiles[scene],30,50);};mapImg.src=sceneFiles[n];}
-function drawTrainUnit(p,angle,isLoco,index){ctx.save();ctx.translate(p.x,p.y);ctx.rotate(angle+Math.PI/2);let w=isLoco?35:29,h=isLoco?58:48;
-ctx.fillStyle='#151a1e';ctx.fillRect(-w/2-3,-h/2+5,w+6,h-10);
-if(isLoco){ctx.fillStyle='#d88a17';ctx.fillRect(-w/2,-h/2,w,h);ctx.fillStyle='#273e4c';ctx.fillRect(-w/2+4,-h/2+5,w-8,13);ctx.fillStyle='#f6c34e';ctx.fillRect(-w/2+3,h/2-10,w-6,5);ctx.fillStyle='#171c20';ctx.fillRect(-w/2+4,-h/2+20,w-8,13);}
-else{ctx.fillStyle=index<8?'#8b4c2f':'#59636a';ctx.fillRect(-w/2,-h/2,w,h);ctx.strokeStyle='#c28a62';ctx.lineWidth=2;ctx.strokeRect(-w/2+3,-h/2+4,w-6,h-8);ctx.fillStyle='#242a2e';ctx.fillRect(-w/2+3,-h/2+2,w-6,4);}
-ctx.fillStyle='#090d10';ctx.fillRect(-w/2-4,-h/2+7,4,10);ctx.fillRect(w/2,-h/2+7,4,10);ctx.restore();}
+function drawTrainUnit(p,angle,isLoco,index){
+ctx.save();
+ctx.translate(p.x,p.y);
+ctx.rotate(angle+Math.PI/2);
+const w=isLoco?37:31,h=isLoco?66:52;
+// Rodagem e chassis
+ctx.fillStyle='#101820';
+ctx.fillRect(-w/2-4,-h/2+7,w+8,h-14);
+ctx.fillStyle='#252d33';
+ctx.fillRect(-w/2-5,-h/2+11,5,h-22);
+ctx.fillRect(w/2,-h/2+11,5,h-22);
+if(isLoco){
+// Locomotiva azul-marinho, com cabine, janelas e detalhes dourados
+ctx.fillStyle='#173e59';
+ctx.beginPath();
+ctx.roundRect(-w/2,-h/2,w,h,4);
+ctx.fill();
+ctx.fillStyle='#102b3f';
+ctx.fillRect(-w/2+4,-h/2+5,w-8,18);
+ctx.fillStyle='#b9d2df';
+ctx.fillRect(-w/2+6,-h/2+8,w-12,10);
+ctx.fillStyle='#0c2638';
+ctx.fillRect(-w/2+4,-h/2+27,w-8,19);
+ctx.fillStyle='#f0b323';
+ctx.fillRect(-w/2+3,h/2-14,w-6,4);
+ctx.fillRect(-w/2+5,-h/2+23,4,23);
+ctx.fillStyle='#f4f5f2';
+ctx.fillRect(-w/2+5,h/2-8,w-10,6);
+ctx.fillStyle='#fff4b8';
+ctx.beginPath();ctx.arc(0,h/2-5,3.2,0,Math.PI*2);ctx.fill();
+ctx.fillStyle='#d7e0e5';
+ctx.fillRect(-w/2+3,-h/2+2,w-6,3);
+}else{
+// Vagão minério vermelho, com painéis internos cinza e estrutura reforçada
+ctx.fillStyle='#9a3531';
+ctx.beginPath();
+ctx.roundRect(-w/2,-h/2,w,h,2);
+ctx.fill();
+ctx.fillStyle='#69757c';
+ctx.fillRect(-w/2+4,-h/2+6,w-8,h-12);
+ctx.strokeStyle='#c2c9cc';
+ctx.lineWidth=2;
+ctx.strokeRect(-w/2+5,-h/2+7,w-10,h-14);
+ctx.fillStyle='#454f55';
+ctx.fillRect(-w/2+3,-h/2+3,w-6,4);
+ctx.fillRect(-w/2+3,h/2-7,w-6,4);
+ctx.strokeStyle='#d4dadd';
+ctx.lineWidth=1;
+ctx.beginPath();ctx.moveTo(-w/2+7,0);ctx.lineTo(w/2-7,0);ctx.stroke();
+}
+// Rodas visíveis nas laterais, mantendo o desenho limpo em vista superior
+ctx.fillStyle='#080d11';
+for(const y of [-h/2+13,h/2-13]){
+ctx.fillRect(-w/2-5,y-4,5,8);
+ctx.fillRect(w/2,y-4,5,8);
+}
+ctx.restore();
+}
 function draw(){if(!mapReady)return;ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(mapImg,0,0,canvas.width,canvas.height);
 const spacing=Math.min(37,pathLength/19);for(let i=14;i>=0;i--){let s=headS-i*spacing;if(s<0)continue;let p=at(s);drawTrainUnit(p,p.angle,i===0,i);}
 const sig=at(pathLength*.88);ctx.save();ctx.translate(sig.x,sig.y);ctx.fillStyle='#20252a';ctx.fillRect(-8,-28,16,35);ctx.fillStyle=emergency?'#ff2929':'#e32131';ctx.beginPath();ctx.arc(0,-20,8,0,Math.PI*2);ctx.fill();ctx.restore();}
